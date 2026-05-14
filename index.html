@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyApp</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StudyApp">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f0f4f8;--sf:#fff;--sf2:#f8fafc;--bd:#e2e8f0;--tx:#1a202c;--tx2:#718096;--pr:#4f46e5;--prh:#4338ca;--prl:#e0e7ff;--ok:#10b981;--er:#ef4444;--warn:#f59e0b;--r:12px;--sh:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);--shlg:0 10px 15px -3px rgba(0,0,0,.1)}
+[data-theme=dark]{--bg:#0f172a;--sf:#1e293b;--sf2:#334155;--bd:#475569;--tx:#f1f5f9;--tx2:#94a3b8;--pr:#818cf8;--prh:#a5b4fc;--prl:#312e81}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+/* Header */
+.hdr{background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--sh);gap:8px}
+.hdr-l{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{font-size:1.2rem;font-weight:800;color:var(--pr);white-space:nowrap}
+.btn-back{display:none;align-items:center;gap:5px;background:none;border:1px solid var(--bd);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.85rem;white-space:nowrap;transition:all .2s}
+.btn-back.vis{display:flex}
+.btn-back:hover{background:var(--sf2);border-color:var(--pr);color:var(--pr)}
+.hdr-r{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.offline-badge{background:var(--er);color:#fff;padding:4px 10px;border-radius:16px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:none;animation:pulse .2s}
+.offline-badge.show{display:inline-block}
+@keyframes pulse{from{opacity:.6}to{opacity:1}}
+.btn-hist{background:none;border:1px solid var(--bd);color:var(--tx);padding:7px 11px;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;transition:all .2s;white-space:nowrap}
+.btn-hist:hover{background:var(--sf2);border-color:var(--pr);color:var(--pr)}
+.btn-theme{background:none;border:1px solid var(--bd);color:var(--tx);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:1rem;transition:all .2s}
+.btn-theme:hover{background:var(--sf2);border-color:var(--pr)}
+/* Screens */
+.sc{display:none;padding:20px 16px;max-width:960px;margin:0 auto}
+.sc.on{display:block;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+/* Cards & common */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.ttl{font-size:1.15rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.badge{background:var(--prl);color:var(--pr);padding:2px 8px;border-radius:16px;font-size:.75rem;font-weight:600}
+.info{background:var(--prl);border:1px solid var(--pr);border-radius:8px;padding:9px 13px;font-size:.85rem;color:var(--pr);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+/* Buttons */
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .2s ease;display:inline-flex;align-items:center;gap:6px}
+.bp{background:var(--pr);color:#fff}.bp:hover{background:var(--prh);transform:translateY(-2px);box-shadow:0 8px 12px rgba(79,70,229,.3)}
+.bs{background:var(--sf2);color:var(--tx);border:1px solid var(--bd);transition:all .2s ease}.bs:hover{border-color:var(--pr);color:var(--pr);background:var(--sf);box-shadow:0 4px 8px rgba(0,0,0,.06)}
+.bl{padding:11px 22px;font-size:.95rem;border-radius:9px}
+.bx{padding:4px 9px;font-size:.76rem}
+/* Nav */
+.nav{display:flex;justify-content:space-between;margin-top:20px;gap:10px}
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Checkbox list */
+.cbl{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow-y:auto;padding-right:3px}
+.cbi{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;transition:all .2s ease;background:var(--sf2)}
+.cbi:hover{border-color:var(--pr);background:var(--prl);transform:translateX(2px)}
+.cbi input{width:16px;height:16px;accent-color:var(--pr);cursor:pointer;flex-shrink:0}
+.cbi label{cursor:pointer;flex:1;font-size:.88rem}
+.sr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+/* Topic Groups (accordion) */
+.tg-wrap{display:flex;flex-direction:column;gap:10px}
+.tg{background:var(--sf);border:1px solid var(--bd);border-radius:10px;overflow:hidden;transition:all .2s ease}
+.tg:hover{border-color:var(--pr)}
+.tg-hdr{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--sf2);cursor:pointer;user-select:none;flex-wrap:wrap}
+.tg-hdr:hover{background:var(--prl)}
+.tg-chev{font-size:.75rem;color:var(--tx2);transition:transform .25s;flex-shrink:0;width:14px;text-align:center}
+.tg.open .tg-chev{transform:rotate(90deg)}
+.tg-cb{width:18px;height:18px;accent-color:var(--pr);cursor:pointer;flex-shrink:0}
+.tg-name{flex:1;font-weight:700;font-size:.92rem;min-width:120px}
+.tg-cnt-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tg-cnt{width:60px;padding:5px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:.82rem;font-weight:600;text-align:center;outline:none;transition:border-color .2s}
+.tg-cnt:focus{border-color:var(--pr)}
+.tg-cnt-lbl{font-size:.72rem;color:var(--tx2);white-space:nowrap}
+.tg-avail{font-size:.7rem;color:var(--tx2);background:var(--bg);padding:3px 8px;border-radius:10px;flex-shrink:0;font-weight:600}
+.tg-body{padding:0 13px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease}
+.tg.open .tg-body{padding:10px 13px 13px 13px;max-height:600px;overflow-y:auto}
+.tg-sub{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--bd);border-radius:7px;cursor:pointer;background:var(--bg);font-size:.83rem;transition:all .15s ease;margin-bottom:5px}
+.tg-sub:last-child{margin-bottom:0}
+.tg-sub:hover{border-color:var(--pr);background:var(--prl)}
+.tg-sub input{width:15px;height:15px;accent-color:var(--pr);cursor:pointer;flex-shrink:0}
+.tg-sub label{cursor:pointer;flex:1}
+.tg-sub-cnt{font-size:.7rem;color:var(--tx2);font-weight:600}
+.section-hdr{display:flex;justify-content:space-between;align-items:center;margin:18px 0 9px 0;flex-wrap:wrap;gap:8px}
+.section-ttl{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.summary-bar{background:linear-gradient(135deg,var(--pr) 0%,var(--prh) 100%);color:#fff;padding:12px 16px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 4px 10px rgba(79,70,229,.25);margin-top:14px}
+.summary-bar .sb-info{font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.summary-bar .sb-num{font-size:1.3rem;font-weight:800;background:rgba(255,255,255,.2);padding:2px 12px;border-radius:14px;min-width:46px;text-align:center}
+/* Toggle */
+.trow{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;gap:8px;flex-wrap:wrap}
+.tlbl{font-size:.88rem;display:flex;align-items:center;gap:6px}
+.sw{position:relative;width:42px;height:22px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;cursor:pointer;inset:0;background:var(--bd);border-radius:20px;transition:.3s}
+.sl::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.sl{background:var(--pr)}
+input:checked+.sl::before{transform:translateX(18px)}
+/* Pills */
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:5px 12px;border-radius:16px;border:2px solid var(--bd);background:var(--sf2);color:var(--tx);cursor:pointer;font-size:.82rem;font-weight:600;transition:all .2s ease;user-select:none}
+.pill:hover{border-color:var(--pr);transform:scale(1.05)}
+.pill.on{border-color:var(--pr);background:var(--prl);color:var(--pr);transform:scale(1.05)}
+/* Mode cards */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.mc{background:var(--sf);border:2px solid var(--bd);border-radius:var(--r);padding:22px 14px;text-align:center;cursor:pointer;transition:all .25s ease}
+.mc:hover{border-color:var(--pr);transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.12)}
+.mc .mi{font-size:2rem;margin-bottom:8px}
+.mc h3{font-size:.95rem;font-weight:700;margin-bottom:4px}
+.mc p{font-size:.78rem;color:var(--tx2)}
+/* Upload */
+.hero{text-align:center;padding:44px 16px 28px}
+.hero h1{font-size:2.1rem;font-weight:800;color:var(--pr);margin-bottom:8px}
+.hero p{color:var(--tx2);font-size:1rem;margin-bottom:28px}
+.drop{border:2px dashed var(--bd);border-radius:var(--r);padding:38px 16px;cursor:pointer;transition:all .25s ease;background:var(--sf);text-align:center}
+.drop:hover,.drop.over{border-color:var(--pr);background:var(--prl);transform:scale(1.01)}
+.drop .di{font-size:2.6rem;margin-bottom:12px}
+/* Flashcard */
+.fcwrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:14px 0}
+.fcprog{font-size:.88rem;color:var(--tx2)}
+.fcbox{width:100%;max-width:560px;height:280px;perspective:1000px;cursor:pointer}
+.fcin{width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s;position:relative}
+.fcin.flip{transform:rotateY(180deg)}
+.fcf{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-shadow:var(--shlg);text-align:center}
+.fcfront{background:var(--sf);border:2px solid var(--pr)}
+.fcback{background:var(--pr);color:#fff;transform:rotateY(180deg)}
+.fclbl{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;opacity:.65}
+.fctxt{font-size:1.08rem;font-weight:600;line-height:1.5}
+.fcmeta{margin-top:10px;font-size:.72rem;opacity:.5}
+/* Form */
+.fhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.qi{background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
+.qi:hover{border-color:var(--pr)}
+.qq{font-weight:600;font-size:.88rem;display:flex;align-items:flex-start;gap:8px}
+.qn{background:var(--pr);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;margin-top:1px}
+.qtog{margin-left:auto;font-size:.72rem;color:var(--tx2);transition:transform .25s;padding-left:6px}
+.qi.open .qtog{transform:rotate(180deg)}
+.qa{padding:8px 11px;background:var(--sf2);border-radius:6px;border-left:3px solid var(--ok);font-size:.84rem;margin:6px 0 0 30px;transition:all .3s}
+.qa.hid{filter:blur(7px);user-select:none}
+.qmeta{text-align:right;margin-top:2px;font-size:.7rem;color:var(--tx2)}
+/* Quiz */
+.pbar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.pfill{height:100%;background:var(--pr);border-radius:3px;transition:width .35s}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.qcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:22px;margin-bottom:14px}
+.qtxt{font-size:1.05rem;font-weight:600;line-height:1.5;margin-bottom:14px}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{display:flex;align-items:center;gap:10px;padding:10px 13px;border:2px solid var(--bd);border-radius:8px;cursor:pointer;transition:all .2s ease;background:var(--sf2)}
+.qopt:hover:not(.dis){border-color:var(--pr);background:var(--prl);transform:translateX(3px)}
+.qopt.ok2{border-color:var(--ok);background:rgba(16,185,129,.1)}
+.qopt.err{border-color:var(--er);background:rgba(239,68,68,.1)}
+.qopt.dis{cursor:default;pointer-events:none}
+.ql{width:28px;height:28px;border-radius:50%;background:var(--bd);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+.qopt.ok2 .ql{background:var(--ok);color:#fff}
+.qopt.err .ql{background:var(--er);color:#fff}
+/* TF */
+.tfwrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:12px 0}
+.tfcard{width:100%;max-width:600px;background:var(--sf);border:2px solid var(--bd);border-radius:14px;padding:26px;box-shadow:var(--shlg);text-align:center;transition:border-color .35s}
+.tfcard.ok2{border-color:var(--ok);background:rgba(16,185,129,.06)}
+.tfcard.err{border-color:var(--er);background:rgba(239,68,68,.06)}
+.tflbl{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--tx2);margin-bottom:8px}
+.tfq{font-size:1rem;font-weight:600;line-height:1.5;margin-bottom:16px}
+.tfdiv{height:1px;background:var(--bd);margin:12px 0}
+.tfa{font-size:.96rem;font-weight:600;padding:10px 16px;border-radius:8px;background:var(--sf2);border:1px solid var(--bd);display:inline-block;min-width:180px}
+.tfbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tfbtn{padding:12px 28px;border-radius:10px;border:2px solid;cursor:pointer;font-size:.95rem;font-weight:700;transition:all .2s;min-width:120px}
+.tfbv{border-color:var(--ok);color:var(--ok);background:transparent}
+.tfbf{border-color:var(--er);color:var(--er);background:transparent}
+.tfbv:hover:not(:disabled){background:var(--ok);color:#fff;transform:translateY(-2px)}
+.tfbf:hover:not(:disabled){background:var(--er);color:#fff;transform:translateY(-2px)}
+.tfbtn:disabled{opacity:.45;cursor:default;transform:none}
+.tffb{font-size:.9rem;font-weight:700;padding:9px 14px;border-radius:8px;text-align:center}
+.tffb.ok2{background:rgba(16,185,129,.15);color:var(--ok)}
+.tffb.err{background:rgba(239,68,68,.15);color:var(--er)}
+/* Result */
+.res{text-align:center;padding:34px 16px}
+.res-score{font-size:3.4rem;font-weight:800;color:var(--pr);margin:12px 0}
+.res-lbl{font-size:.95rem;color:var(--tx2)}
+/* Match */
+.mwrap{display:grid;grid-template-columns:1.1fr 1.2fr;gap:12px;margin-top:8px}
+.mcol{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:10px 9px;box-shadow:var(--sh)}
+.mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:.84rem;font-weight:600;color:var(--tx2)}
+.mlist{display:flex;flex-direction:column;gap:5px;max-height:320px;overflow-y:auto;padding-right:3px}
+.mi2{padding:7px 8px;border-radius:7px;border:1px solid var(--bd);background:var(--sf2);font-size:.83rem;cursor:pointer;display:flex;align-items:flex-start;gap:5px;transition:all .2s;line-height:1.4}
+.mi2:hover{border-color:var(--pr);background:var(--prl)}
+.mi2.sel{border-color:var(--pr);background:var(--prl)}
+.mi2.ok2{border-color:var(--ok);background:rgba(16,185,129,.1)}
+.mi2.err{border-color:var(--er);background:rgba(239,68,68,.1)}
+.mtag{font-size:.74rem;font-weight:700;color:var(--pr);flex-shrink:0;margin-top:1px}
+.mst{font-size:.82rem;color:var(--tx2);margin-top:6px}
+/* History */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:16px}
+.hstat{background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:12px;text-align:center}
+.hstat .hv{font-size:1.7rem;font-weight:800;color:var(--pr)}
+.hstat .hl{font-size:.74rem;color:var(--tx2);margin-top:2px}
+.hlist{display:flex;flex-direction:column;gap:8px}
+.hit{background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;box-shadow:var(--sh)}
+.hico{font-size:1.7rem;flex-shrink:0}
+.hinf{flex:1;min-width:160px}
+.hmode{font-weight:700;font-size:.9rem}
+.hmeta{font-size:.77rem;color:var(--tx2);margin-top:2px}
+.hdet{font-size:.74rem;color:var(--tx2);margin-top:5px;line-height:1.6}
+.hsc{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.hpct{font-size:1.4rem;font-weight:800;color:var(--pr)}
+.hpts{font-size:.74rem;color:var(--tx2)}
+.hbar{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;width:56px}
+.hbfill{height:100%;border-radius:3px}
+.hrep{background:none;border:1px solid var(--pr);color:var(--pr);border-radius:6px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.hrep:hover{background:var(--pr);color:#fff}
+.hempty{text-align:center;padding:36px 16px;color:var(--tx2);font-size:.95rem}
+.warn-box{display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:10px 13px;margin-bottom:12px;font-size:.84rem;color:#92400e;align-items:center;gap:9px;flex-wrap:wrap}
+.warn-box.vis{display:flex}
+/* Count input */
+.cinp{width:74px;padding:6px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:.85rem;outline:none}
+.cinp:focus{border-color:var(--pr)}
+@media(max-width:680px){.g2{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}.mwrap{grid-template-columns:1fr}.hero h1{font-size:1.8rem}}
+
+
+/* ── FORM STICKY TOOLBAR ──────────────────────────────── */
+.form-sticky{
+  position:sticky;
+  top:57px;          /* justo debajo del .hdr global */
+  z-index:40;
+  background:var(--bg);
+  border-bottom:1px solid var(--bd);
+  padding:12px 16px 10px;
+  box-shadow:0 4px 12px oklch(0.1 0 0 / 0.07);
+  transition:box-shadow .2s;
+}
+/* En pantallas donde el hdr sea más alto, usar variable dinámica */
+@media(max-width:480px){
+  .form-sticky{top:54px}
+}
+/* El formList necesita padding-top para no quedar detrás del sticky al usar scrollIntoView */
+#formList{padding-top:4px}
+
+/* ── FORM SEARCH ──────────────────────────────────────── */
+.search-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.search-input-wrap{position:relative;flex:1;min-width:180px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx2);pointer-events:none;flex-shrink:0}
+.search-input{width:100%;padding:9px 36px 9px 34px;border:1.5px solid var(--bd);border-radius:9px;background:var(--sf);color:var(--tx);font-size:.88rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.search-input:focus{border-color:var(--pr);box-shadow:0 0 0 3px oklch(from var(--pr,#4f46e5) l c h / 0.15)}
+.search-input::placeholder{color:var(--tx2)}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--tx2);cursor:pointer;font-size:.8rem;padding:2px 4px;border-radius:4px;line-height:1;transition:color .15s}
+.search-clear:hover{color:var(--tx)}
+.search-nav{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.search-count{font-size:.78rem;color:var(--tx2);white-space:nowrap}
+.search-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 16px;color:var(--tx2);text-align:center}
+.search-empty svg{width:40px;height:40px;opacity:.4}
+.search-empty p{font-size:.9rem}
+
+/* Resaltado de coincidencia */
+mark.sh{background:oklch(from var(--pr,#4f46e5) 0.93 0.07 h / 1);color:var(--tx);border-radius:3px;padding:1px 2px;font-weight:600}
+[data-theme=dark] mark.sh{background:oklch(from var(--pr,#818cf8) 0.35 0.1 h / 1);color:#fff}
+
+/* Tarjeta activa en resultado de búsqueda */
+.qi.search-active{border-color:var(--pr);box-shadow:0 0 0 3px oklch(from var(--pr,#4f46e5) l c h / 0.18)}
+.qi.search-hidden{display:none}
+/* Cuando hay búsqueda activa, mantener abierta la respuesta */
+.qi.search-match .qa{filter:none!important}
+
+/* ── RESUME MODAL ──────────────────────────────────────── */
+.resume-overlay{
+  position:fixed;inset:0;
+  background:oklch(0.05 0 0 / 0.65);
+  display:flex;align-items:center;justify-content:center;
+  z-index:300;padding:var(--space-4);
+  backdrop-filter:blur(4px);
+  animation:fu .25s ease;
+}
+.resume-card{
+  background:var(--sf);border:1px solid var(--bd);border-radius:16px;
+  padding:28px 24px;max-width:400px;width:100%;text-align:center;
+  box-shadow:0 24px 48px oklch(0 0 0 / 0.35);
+}
+.resume-ico{font-size:2.6rem;margin-bottom:10px}
+.resume-card h3{font-size:1.05rem;font-weight:700;margin-bottom:6px;color:var(--tx)}
+.resume-card p{font-size:.84rem;color:var(--tx2);margin-bottom:22px;line-height:1.5}
+.resume-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ── MODO NAV (prev / next) ────────────────────────────── */
+.mode-nav{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-top:14px;gap:10px;
+}
+.mode-nav .btn{flex-shrink:0}
+
+/* ── AUTO-SAVE LABEL ───────────────────────────────────── */
+.autosave-lbl{
+  font-size:.72rem;color:var(--tx2);text-align:right;
+  margin-top:6px;min-height:18px;
+  transition:opacity .4s;
+}
+
+/* ── LANG TOGGLE ─────────────────────────────────── */
+.btn-lang{
+  background:var(--prl);color:var(--pr);
+  border:1.5px solid var(--pr);border-radius:20px;
+  padding:4px 13px;font-size:.78rem;font-weight:800;
+  cursor:pointer;letter-spacing:.8px;line-height:1.4;
+  transition:background .2s,color .2s;
+}
+.btn-lang:hover{background:var(--pr);color:#fff;}
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-l">
+    <span class="logo">📚 StudyApp</span>
+    <button class="btn-back" id="btnBack" onclick="goBack()">← Regresar</button>
+  </div>
+  <div class="hdr-r">
+    <div class="offline-badge" id="offlineBadge">Sin conexión</div>
+    <button class="btn-hist" onclick="openHistory()">📊 Historial</button>
+    <button class="btn-lang" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn-theme" id="btnTheme" onclick="toggleTheme()">🌙</button>
+  </div>
+</div>
+
+<!-- S0: UPLOAD -->
+<div class="sc on" id="s0">
+  <div class="hero">
+    <h1>📚 StudyApp</h1>
+    <p id="i18n_heroSub">5 modos de estudio desde tu archivo Excel</p>
+  </div>
+  <div class="drop" id="dropZone">
+    <div class="di">📊</div>
+    <h3 id="i18n_dropTitle">Arrastra tu Excel aquí</h3>
+    <p id="i18n_dropSub">o toca para seleccionar .xlsx / .xls</p>
+  </div>
+  <input type="file" id="fileIn" accept=".xlsx,.xls" style="display:none">
+  <div class="card" style="margin-top:18px">
+    <div class="ttl" id="i18n_formatTitle">📋 Formato del archivo</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center">
+      <div style="background:var(--prl);color:var(--pr);border-radius:7px;padding:9px 4px;font-weight:700;font-size:.85rem">A<br><small id="i18n_colA">Topic</small></div>
+      <div style="background:var(--sf2);border-radius:7px;padding:9px 4px;font-weight:700;font-size:.85rem">B<br><small id="i18n_colB">Sub-Topic</small></div>
+      <div style="background:var(--sf2);border-radius:7px;padding:9px 4px;font-weight:700;font-size:.85rem">C<br><small id="i18n_colC">Question</small></div>
+      <div style="background:var(--sf2);border-radius:7px;padding:9px 4px;font-weight:700;font-size:.85rem">D<br><small id="i18n_colD">Answer</small></div>
+    </div>
+    <p style="color:var(--tx2);font-size:.8rem;margin-top:8px">Fila 1 = encabezados (se omite)</p>
+  </div>
+</div>
+
+<!-- S1: SHEETS -->
+<div class="sc" id="s1">
+  <div class="ttl" id="i18n_s1title">📂 Hojas del archivo</div>
+  <div class="card">
+    <div class="sr"><span id="i18n_s1sel">Selecciona hojas:</span><button class="btn bs bx" onclick="togAll('s1list')">Seleccionar todo</button></div>
+    <div class="cbl" id="s1list"></div>
+  </div>
+  <div class="nav"><button id="s1BtnBack" class="btn bs" onclick="goBack()">← Volver</button><button id="s1BtnNext" class="btn bp bl" onclick="toFilter()">Siguiente →</button></div>
+</div>
+
+<!-- S2: FILTER -->
+<div class="sc" id="s2">
+  <div class="ttl" id="i18n_s2title">🎯 Configurar sesión de estudio</div>
+  
+  <!-- Sección 1: Topics y Sub-topics -->
+  <div class="section-hdr">
+    <span class="section-ttl" id="i18n_topicsSecLbl">📚 Topics y Sub-topics</span>
+    <div style="display:flex;gap:6px">
+      <button class="btn bs bx" onclick="topicsExpandAll(true)" id="i18n_expandAll">▼ Expandir</button>
+      <button class="btn bs bx" onclick="topicsExpandAll(false)" id="i18n_collapseAll">▲ Colapsar</button>
+      <button class="btn bs bx" onclick="topicsSelectAll()" id="i18n_selectAllTop">Todos</button>
+    </div>
+  </div>
+  <div class="tg-wrap" id="tgList"></div>
+  
+  <!-- Sección 2: Opciones -->
+  <div class="section-hdr">
+    <span class="section-ttl" id="i18n_optsSecLbl">⚙️ Opciones</span>
+  </div>
+  <div class="card" style="padding:14px">
+    <div class="trow">
+      <span class="tlbl" id="i18n_rndLbl">🔀 Orden aleatorio</span>
+      <label class="sw"><input type="checkbox" id="randTog" checked onchange="updateSummary()"><span class="sl"></span></label>
+    </div>
+  </div>
+  
+  <!-- Resumen flotante -->
+  <div class="summary-bar" id="summaryBar">
+    <div class="sb-info">
+      <span id="i18n_summaryLbl">📊 Total seleccionado:</span>
+      <span class="sb-num" id="summaryNum">0</span>
+      <span id="i18n_summaryQ">preguntas</span>
+    </div>
+  </div>
+  
+  <div class="nav">
+    <button id="s2BtnBack" class="btn bs" onclick="goBack()">← Volver</button>
+    <button id="s2BtnNext" class="btn bp bl" onclick="toModesNew()">Elegir modo →</button>
+  </div>
+</div>
+
+<!-- S3: MODES -->
+<div class="sc" id="s3">
+  <div class="ttl" id="i18n_s3title">🎓 Modo de estudio</div>
+  <div class="info" id="modeInfo"></div>
+  <div class="mgrid">
+    <div class="mc" onclick="launch('fc')"><div class="mi">🃏</div><h3>Tarjetas</h3><p>Gira al hacer clic</p></div>
+    <div class="mc" onclick="launch('form')"><div class="mi">📝</div><h3>Formulario</h3><p>Lista expandible</p></div>
+    <div class="mc" onclick="launch('quiz')"><div class="mi">❓</div><h3>Quiz</h3><p>Opción múltiple</p></div>
+    <div class="mc" onclick="launch('tf')"><div class="mi">✅</div><h3>V / F</h3><p>Verdadero o Falso</p></div>
+    <div class="mc" onclick="launch('match')"><div class="mi">🔗</div><h3>Relación</h3><p>Grupos de 9 pares</p></div>
+  </div>
+  <div class="nav"><button id="s3BtnBack" class="btn bs" onclick="goBack()">← Volver</button></div>
+</div>
+
+<!-- S4: FLASHCARDS -->
+<div class="sc" id="s4">
+  <div class="fcwrap">
+    <div class="fcprog" id="fcProg"></div>
+    <div class="fcbox" onclick="flipFC()">
+      <div class="fcin" id="fcIn">
+        <div class="fcf fcfront"><div class="fclbl" id="i18n_fcFront">Pregunta</div><div class="fctxt" id="fcQ"></div><div class="fcmeta" id="fcMeta"></div></div>
+        <div class="fcf fcback"><div class="fclbl" id="i18n_fcBack" style="color:rgba(255,255,255,.7)">Respuesta</div><div class="fctxt" id="fcA"></div></div>
+      </div>
+    </div>
+    <div style="font-size:.8rem;color:var(--tx2)" id="fcHintTxt">Clic para voltear • ← → para navegar</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn bs bl" id="fcPrev" id="fcPrevBtn" id="fcPrevBtn" onclick="fcNav(-1)">← Anterior</button>
+      <button class="btn bp bl" id="fcNext" id="fcNextBtn" onclick="fcNav(1)">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- S5: FORM -->
+<div class="sc" id="s5" style="padding:0">
+  <!-- ── CONTROLES FIJOS (sticky) ── -->
+  <div class="form-sticky" id="formSticky">
+    <!-- Fila 1: título + contador + botón mostrar/ocultar -->
+    <div class="fhdr" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="ttl" style="margin-bottom:0" id="i18n_formTitle">📝 Formulario</div>
+        <span class="badge" id="formCnt"></span>
+      </div>
+      <button class="btn bs" id="togAnsBtn" onclick="togAllAns()">👁️ Mostrar todas</button>
+    </div>
+
+    <!-- Fila 2: barra de búsqueda -->
+    <div class="search-bar" id="searchBar" style="margin-bottom:0">
+      <div class="search-input-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar en preguntas y respuestas…"
+               oninput="searchForm(this.value)" autocomplete="off" spellcheck="false">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none" aria-label="Limpiar búsqueda">✕</button>
+      </div>
+      <div class="search-nav" id="searchNav" style="display:none">
+        <span class="search-count" id="searchCount"></span>
+        <button class="btn bs bx" id="searchPrev" onclick="searchStep(-1)" aria-label="Anterior resultado">↑</button>
+        <button class="btn bp bx" id="searchNext" onclick="searchStep(1)"  aria-label="Siguiente resultado">↓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje sin resultados (fuera del sticky para no afectar altura) -->
+  <div style="padding:0 16px">
+    <div class="search-empty" id="searchEmpty" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <p>No se encontraron coincidencias</p>
+    </div>
+    <div id="formList"></div>
+  </div>
+</div>
+
+<!-- S6: QUIZ -->
+<div class="sc" id="s6">
+  <!-- Modal de reanudación -->
+  <div class="resume-overlay" id="qzResume" style="display:none">
+    <div class="resume-card">
+      <div class="resume-ico">📖</div>
+      <h3 id="qzResumeTitle">Quiz en progreso</h3>
+      <p id="qzResumeDesc"></p>
+      <div class="resume-btns">
+        <button class="btn bp bl" id="qzResumeCont" id="qzResumeCont" onclick="doResumeQuiz()">▶ Continuar</button>
+        <button id="qzRestartBtn" class="btn bs bl" id="qzRestartBtn" onclick="doRestartQuiz()">🔄 Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quizView">
+    <div class="qtop">
+      <span class="fcprog" id="qzProg"></span>
+      <span class="badge" id="qzBadge">Puntos: 0</span>
+    </div>
+    <div class="pbar"><div class="pfill" id="qzFill"></div></div>
+    <div class="qcard"><div class="qtxt" id="qzTxt"></div><div class="qopts" id="qzOpts"></div></div>
+    <!-- Barra de navegación prev/next -->
+    <div class="mode-nav">
+      <button class="btn bs bl" id="qzPrev" onclick="prevQ()" style="display:none">← Anterior</button>
+      <button class="btn bp bl" id="qzNext" onclick="nextQ()" style="display:none">Siguiente →</button>
+    </div>
+    <div class="autosave-lbl" id="qzSaveLbl"></div>
+  </div>
+
+  <div id="quizRes" style="display:none" class="card res">
+    <div style="font-size:2.8rem">🎉</div><h2 style="margin-top:10px">¡Completado!</h2>
+    <div class="res-score" id="qzFinal"></div><div class="res-lbl" id="qzLbl"></div>
+    <div style="margin-top:18px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+      <button class="btn bs bl" id="s6BtnBack" onclick="goBack()">← Regresar</button>
+      <button id="s6BtnRestart" class="btn bp bl" onclick="startFreshQuiz()">🔄 Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- S7: TF -->
+<div class="sc" id="s7">
+  <!-- Modal de reanudación -->
+  <div class="resume-overlay" id="tfResume" style="display:none">
+    <div class="resume-card">
+      <div class="resume-ico">✅</div>
+      <h3 id="tfResumeTitle">V/F en progreso</h3>
+      <p id="tfResumeDesc"></p>
+      <div class="resume-btns">
+        <button class="btn bp bl" id="tfResumeCont" id="tfResumeCont" onclick="doResumeTF()">▶ Continuar</button>
+        <button id="tfRestartBtn" class="btn bs bl" id="tfRestartBtn" onclick="doRestartTF()">🔄 Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tfwrap" id="tfWrap">
+    <div style="width:100%;max-width:600px">
+      <div class="qtop"><span class="fcprog" id="tfProg"></span><span class="badge" id="tfBadge">Puntos: 0</span></div>
+      <div class="pbar"><div class="pfill" id="tfFill"></div></div>
+    </div>
+    <div class="tfcard" id="tfCard">
+      <div class="tflbl" id="i18n_tfQuestion">Pregunta</div><div class="tfq" id="tfQ"></div>
+      <div class="tfdiv"></div>
+      <div class="tflbl" id="i18n_tfIsCorrect">¿Esta respuesta es correcta?</div>
+      <div class="tfa" id="tfA"></div>
+      <div id="tfMeta" style="font-size:.72rem;color:var(--tx2);margin-top:8px"></div>
+    </div>
+    <div id="tfFb" style="display:none" class="tffb"></div>
+    <div class="tfbtns">
+      <button class="tfbtn tfbv" id="tfBtnV" onclick="pickTF(true)">✓ Verdadero</button>
+      <button class="tfbtn tfbf" id="tfBtnF" onclick="pickTF(false)">✗ Falso</button>
+    </div>
+    <!-- Navegación prev/next -->
+    <div class="mode-nav" style="margin-top:4px">
+      <button class="btn bs bl" id="tfPrevBtn" onclick="prevTF()" style="display:none">← Anterior</button>
+      <button class="btn bp bl" id="tfNextBtn" onclick="nextTF()" style="display:none">Siguiente →</button>
+    </div>
+    <div class="autosave-lbl" id="tfSaveLbl"></div>
+  </div>
+
+  <div id="tfRes" style="display:none" class="card res">
+    <div style="font-size:2.8rem">🎉</div><h2 style="margin-top:10px">¡Completado!</h2>
+    <div class="res-score" id="tfFinal"></div><div class="res-lbl" id="tfLbl"></div>
+    <div style="margin-top:18px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+      <button class="btn bs bl" id="s7BtnBack" onclick="goBack()">← Regresar</button>
+      <button id="s7BtnRestart" class="btn bp bl" onclick="startFreshTF()">🔄 Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- S8: MATCH -->
+<div class="sc" id="s8">
+  <div class="ttl" id="i18n_s8title">🔗 Relación de conceptos</div>
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;flex-wrap:wrap">
+    <span class="badge" id="matchBadge"></span>
+    <span id="i18n_s8hint" style="font-size:.82rem;color:var(--tx2)">Clic en concepto → luego en su definición</span>
+  </div>
+  <div class="mwrap">
+    <div class="mcol"><div class="mhdr"><span id="i18n_s8concepts">Conceptos</span></div><div class="mlist" id="mLeft"></div></div>
+    <div class="mcol"><div class="mhdr"><span id="i18n_s8defs">Definiciones</span><button class="btn bs bx" onclick="shuffleRight()">🔀</button></div><div class="mlist" id="mRight"></div></div>
+  </div>
+  <div class="mst" id="mSt"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn bp" onclick="checkMatch()">Verificar grupo</button>
+    <button class="btn bs" onclick="nextGroup()">➡️ Siguiente grupo</button>
+    <button class="btn bs" onclick="resetMatch()">🔄 Reiniciar</button>
+  </div>
+</div>
+
+<!-- S9: HISTORY -->
+<div class="sc" id="s9">
+  <div class="ttl" id="i18n_s9title">📊 Historial de avance</div>
+  <div class="warn-box" id="histWarn">
+    ⚠️ <span id="i18n_histWarn">Carga tu Excel para poder usar <strong>▶ Repetir sesión</strong>.</span>
+    <button class="btn bp bx" style="margin-left:auto" id="i18n_histGoHome" onclick="goHome()">Ir al inicio</button>
+  </div>
+  <div class="hgrid" id="histSum"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px">
+    <span id="i18n_s9recent" style="font-weight:600;font-size:.9rem">Sesiones recientes</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn bs bx" onclick="exportHistory('csv')" title="Descargar como CSV">📥 CSV</button>
+      <button class="btn bs bx" onclick="exportHistory('xlsx')" title="Descargar como Excel">📥 Excel</button>
+      <button class="btn bs bx" id="i18n_s9clear" onclick="clearHist()">🗑️ Borrar</button>
+    </div>
+  </div>
+  <div class="hlist" id="histList"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// INTERNACIONALIZACIÓN (ES / EN)
+// ═══════════════════════════════════════════════════════════════════
+const T = {
+  es:{
+    backBtn:'← Regresar', histBtn:'📊 Historial',
+    heroSub:'5 modos de estudio desde tu archivo Excel',
+    dropTitle:'Arrastra tu Excel aquí', dropSub:'o toca para seleccionar .xlsx / .xls',
+    formatTitle:'📋 Formato del archivo',
+    colA:'Topic', colB:'Sub-Topic', colC:'Question', colD:'Answer',
+    s1title:'📂 Hojas del archivo', s1sel:'Selecciona hojas:', selAll:'Seleccionar todo',
+    btnBack:'← Volver', btnNext:'Siguiente →',
+    s2title:'🎯 Configurar sesión de estudio', titlesLbl:'📌 Topic', topicsLbl:'🏷️ Sub-Topic',
+    allBtn:'Todos', countLbl:'🔢 # Preguntas', pillAll:'Todas',
+    randomLbl:'🔀 Aleatorio',
+    topicsSecLbl:'📚 Topics y Sub-topics', optsSecLbl:'⚙️ Opciones',
+    modesSecLbl:'🎓 Elegir modo de estudio',
+    summaryLbl:'📊 Total seleccionado:', summaryQ:'preguntas',
+    qsLbl:'pregs', useLbl:'Usar', allLbl:'(0 = todas)',
+    expandAll:'▼ Expandir', collapseAll:'▲ Colapsar', selectAllTop:'Todos',
+    rndLbl:'🔀 Orden aleatorio',
+    s3title:'🎓 Modo de estudio',
+    mFC:'Tarjetas', mFCsub:'Gira al hacer clic',
+    mForm:'Formulario', mFormsub:'Lista expandible',
+    mQuiz:'Quiz', mQuizsub:'Opción múltiple',
+    mTF:'V / F', mTFsub:'Verdadero o Falso',
+    mMatch:'Relación', mMatchsub:'Grupos de 9 pares',
+    fcFront:'Pregunta', fcBack:'Respuesta',
+    fcHint:'Clic para voltear • ← → para navegar',
+    fcPrev:'← Anterior', fcNext:'Siguiente →',
+    fcProg:(i,n)=>'Tarjeta '+i+' de '+n,
+    formTitle:'📝 Formulario', showAll:'👁️ Mostrar todas', hideAll:'🙈 Ocultar todas',
+    searchPh:'Buscar en preguntas y respuestas…', searchClear:'Borrar',
+    formQCount:(n)=>n+' preguntas',
+    resumeQuizTitle:'Quiz guardado', pts:'Puntos: ',
+    seeRes:'Ver resultados →', nextQ:'Siguiente →',
+    resumeDesc:(a,t,p,w)=>'Ibas en la pregunta '+(a+1)+' de '+t+' ('+p+'% completado). Guardado el '+w+'.',
+    qProg:(i,n)=>'Pregunta '+i+' de '+n,
+    resumeTFTitle:'V/F guardado',
+    tfQuestion:'Pregunta', tfIsCorrect:'¿Esta respuesta es correcta?',
+    tfTrue:'✓ Verdadero', tfFalse:'✗ Falso',
+    tfCorrect:'✓ ¡Correcto!', tfWrong:'✗ Incorrecto. Respuesta correcta: ',
+    s8title:'🔗 Relación de conceptos', s8hint:'Clic en concepto → luego en su definición',
+    s8concepts:'Conceptos', s8defs:'Definiciones',
+    s8check:'Verificar grupo', s8next:'➡️ Siguiente grupo', s8reset:'🔄 Reiniciar',
+    matchBadge:(n,g,tg)=>n+' pares (grupo '+g+' de '+tg+')',
+    matchPairs:'Pares correctos: ', matchDone:' • ✅ Grupo completo. Pulsa "Siguiente grupo".',
+    matchReview:' • Revisa los pares en rojo.',
+    s9title:'📊 Historial de avance',
+    histWarn:'Carga tu Excel para poder usar ▶ Repetir sesión.',
+    s9goHome:'Ir al inicio', s9recent:'Sesiones recientes', s9clear:'🗑️ Borrar historial',
+    hSessions:'Sesiones', hAvg:'Promedio', hBest:'Mejor', hModes:'Modos',
+    histEmpty:'📭 Sin sesiones aún.<br>Completa cualquier modo de estudio para registrar tu avance.',
+    replay:'▶ Repetir',
+    all:'Todos', qs:' pregs. • ', rnd:'🔀 Aleatorio', seq:'📋 Secuencial',
+    mlFC:'🃏 Tarjetas', mlForm:'📝 Formulario', mlQuiz:'❓ Quiz', mlTF:'✅ V/F', mlMatch:'🔗 Relación',
+    pct90:'🌟 ¡Excelente!', pct70:'👍 Muy bien', pct50:'📖 Buen intento', pct0:'📚 Sigue practicando',
+    autoSaved:'💾 Guardado automáticamente',
+    errRead:'Error al leer el archivo: ',
+    selSheet:'Selecciona al menos una hoja.',
+    noValidQ:'No se encontraron preguntas válidas en las hojas seleccionadas.',
+    noFilterQ:'No hay preguntas con esos filtros.',
+    noData:'No hay preguntas cargadas.',
+    allDone:'Ya completaste todos los grupos.',
+    sessNotFound:'Sesión no encontrada.',
+    loadExcel:'Carga tu archivo Excel primero.\n\nToca "Ir al inicio" en el aviso amarillo.',
+    sessNoQ:'No se encontraron preguntas con la configuración de esta sesión.',
+    replayErr:'Error al repetir sesión: ',
+    confirmClear:'¿Borrar todo el historial?',
+    continueLbl:'▶ Continuar', restartLbl:'🔄 Reiniciar',
+    langBtn:'EN'
+  },
+  en:{
+    backBtn:'← Back', histBtn:'📊 History',
+    heroSub:'5 study modes from your Excel file',
+    dropTitle:'Drag your Excel here', dropSub:'or tap to select .xlsx / .xls',
+    formatTitle:'📋 File Format',
+    colA:'Topic', colB:'Sub-Topic', colC:'Question', colD:'Answer',
+    s1title:'📂 File Sheets', s1sel:'Select sheets:', selAll:'Select all',
+    btnBack:'← Back', btnNext:'Next →',
+    s2title:'🎯 Configure study session', titlesLbl:'📌 Topic', topicsLbl:'🏷️ Sub-Topic',
+    allBtn:'All', countLbl:'🔢 # Questions', pillAll:'All',
+    randomLbl:'🔀 Random',
+    topicsSecLbl:'📚 Topics and Sub-topics', optsSecLbl:'⚙️ Options',
+    modesSecLbl:'🎓 Choose study mode',
+    summaryLbl:'📊 Total selected:', summaryQ:'questions',
+    qsLbl:'qs', useLbl:'Use', allLbl:'(0 = all)',
+    expandAll:'▼ Expand', collapseAll:'▲ Collapse', selectAllTop:'All',
+    rndLbl:'🔀 Random order',
+    s3title:'🎓 Study Mode',
+    mFC:'Flashcards', mFCsub:'Flip on click',
+    mForm:'Form', mFormsub:'Expandable list',
+    mQuiz:'Quiz', mQuizsub:'Multiple choice',
+    mTF:'T / F', mTFsub:'True or False',
+    mMatch:'Match', mMatchsub:'Groups of 9 pairs',
+    fcFront:'Question', fcBack:'Answer',
+    fcHint:'Click to flip • ← → to navigate',
+    fcPrev:'← Previous', fcNext:'Next →',
+    fcProg:(i,n)=>'Card '+i+' of '+n,
+    formTitle:'📝 Form', showAll:'👁️ Show all', hideAll:'🙈 Hide all',
+    searchPh:'Search questions and answers…', searchClear:'Clear',
+    formQCount:(n)=>n+' questions',
+    resumeQuizTitle:'Saved Quiz', pts:'Points: ',
+    seeRes:'See results →', nextQ:'Next →',
+    resumeDesc:(a,t,p,w)=>'You were on question '+(a+1)+' of '+t+' ('+p+'% complete). Saved on '+w+'.',
+    qProg:(i,n)=>'Question '+i+' of '+n,
+    resumeTFTitle:'Saved T/F',
+    tfQuestion:'Question', tfIsCorrect:'Is this answer correct?',
+    tfTrue:'✓ True', tfFalse:'✗ False',
+    tfCorrect:'✓ Correct!', tfWrong:'✗ Incorrect. Correct answer: ',
+    s8title:'🔗 Concept Matching', s8hint:'Click concept → then its definition',
+    s8concepts:'Concepts', s8defs:'Definitions',
+    s8check:'Check group', s8next:'➡️ Next group', s8reset:'🔄 Restart',
+    matchBadge:(n,g,tg)=>n+' pairs (group '+g+' of '+tg+')',
+    matchPairs:'Correct pairs: ', matchDone:' • ✅ Group complete. Press "Next group".',
+    matchReview:' • Review red pairs.',
+    s9title:'📊 Progress History',
+    histWarn:'Load your Excel to use ▶ Replay session.',
+    s9goHome:'Go home', s9recent:'Recent sessions', s9clear:'🗑️ Clear history',
+    hSessions:'Sessions', hAvg:'Average', hBest:'Best', hModes:'Modes',
+    histEmpty:'📭 No sessions yet.<br>Complete any study mode to track your progress.',
+    replay:'▶ Replay',
+    all:'All', qs:' qs. • ', rnd:'🔀 Random', seq:'📋 Sequential',
+    mlFC:'🃏 Flashcards', mlForm:'📝 Form', mlQuiz:'❓ Quiz', mlTF:'✅ T/F', mlMatch:'🔗 Match',
+    pct90:'🌟 Excellent!', pct70:'👍 Very good', pct50:'📖 Good try', pct0:'📚 Keep practicing',
+    autoSaved:'💾 Auto-saved',
+    errRead:'Error reading file: ',
+    selSheet:'Select at least one sheet.',
+    noValidQ:'No valid questions found in selected sheets.',
+    noFilterQ:'No questions match those filters.',
+    noData:'No questions loaded.',
+    allDone:'You have completed all groups.',
+    sessNotFound:'Session not found.',
+    loadExcel:'Load your Excel file first.\n\nTap "Go home" in the yellow notice.',
+    sessNoQ:'No questions found with this session configuration.',
+    replayErr:'Error replaying session: ',
+    confirmClear:'Clear all history?',
+    continueLbl:'▶ Continue', restartLbl:'🔄 Restart',
+    langBtn:'ES'
+  }
+};
+
+// Helper para label de modo según idioma activo
+function _mlLabel(m){
+  const map={fc:'mlFC',form:'mlForm',quiz:'mlQuiz',tf:'mlTF',match:'mlMatch'};
+  return T[A.lang][map[m]]||m;
+}
+
+// Toggle idioma
+function toggleLang(){
+  A.lang = A.lang==='es'?'en':'es';
+  applyLang();
+}
+
+// Aplicar idioma completo a toda la UI
+function applyLang(){
+  const t=T[A.lang];
+  function $i(id){return document.getElementById(id);}
+  function st(id,txt){const el=$i(id);if(el)el.textContent=txt;}
+
+  // Header
+  const bl=$i('btnLang'); if(bl) bl.textContent=t.langBtn;
+  const bk=$i('btnBack'); if(bk) bk.textContent=t.backBtn;
+  const bh=document.querySelector('.btn-hist'); if(bh) bh.textContent=t.histBtn;
+
+  // S0
+  st('i18n_heroSub',    t.heroSub);
+  st('i18n_dropTitle',  t.dropTitle);
+  st('i18n_dropSub',    t.dropSub);
+  st('i18n_formatTitle',t.formatTitle);
+  st('i18n_colA',t.colA); st('i18n_colB',t.colB);
+  st('i18n_colC',t.colC); st('i18n_colD',t.colD);
+
+  // S1
+  st('i18n_s1title', t.s1title);
+  st('i18n_s1sel',   t.s1sel);
+  document.querySelectorAll('.bx').forEach(b=>{
+    const tx=b.textContent.trim();
+    if(tx==='Seleccionar todo'||tx==='Select all') b.textContent=t.selAll;
+    if(tx==='Todos'||tx==='All') b.textContent=t.allBtn;
+  });
+
+  // S2 (nuevo diseño todo-en-uno)
+  st('i18n_s2title',     t.s2title);
+  st('i18n_topicsSecLbl',t.topicsSecLbl);
+  st('i18n_optsSecLbl',  t.optsSecLbl);
+  st('i18n_modesSecLbl', t.modesSecLbl);
+  st('i18n_summaryLbl',  t.summaryLbl);
+  st('i18n_summaryQ',    t.summaryQ);
+  st('i18n_expandAll',   t.expandAll);
+  st('i18n_collapseAll', t.collapseAll);
+  st('i18n_selectAllTop',t.selectAllTop);
+  st('i18n_rndLbl',      t.rndLbl);
+  st('i18n_modeFc',      t.mFC);    st('i18n_modeFcSub',   t.mFCsub);
+  st('i18n_modeForm',    t.mForm);  st('i18n_modeFormSub', t.mFormsub);
+  st('i18n_modeQuiz',    t.mQuiz);  st('i18n_modeQuizSub', t.mQuizsub);
+  st('i18n_modeTf',      t.mTF);    st('i18n_modeTfSub',   t.mTFsub);
+  st('i18n_modeMatch',   t.mMatch); st('i18n_modeMatchSub',t.mMatchsub);
+  // Re-render topic groups si están construidos para actualizar etiquetas internas (pregs, Usar, etc.)
+  if(A.allData&&A.allData.length&&Object.keys(A.topicConfig).length) renderTopicGroups();
+
+  // S3 (legacy - aún existe pero ya no se usa en flujo principal)
+  st('i18n_s3title', t.s3title);
+  const mCards=document.querySelectorAll('#s3 .mc');
+  const mK=[['mFC','mFCsub'],['mForm','mFormsub'],['mQuiz','mQuizsub'],['mTF','mTFsub'],['mMatch','mMatchsub']];
+  mCards.forEach((c,i)=>{
+    const hd=c.querySelector('h3'),pd=c.querySelector('p');
+    if(hd&&mK[i]) hd.textContent=t[mK[i][0]];
+    if(pd&&mK[i]) pd.textContent=t[mK[i][1]];
+  });
+
+  // S4 Flashcards
+  st('i18n_fcFront', t.fcFront);
+  st('i18n_fcBack',  t.fcBack);
+  const fh=$i('fcHintTxt'); if(fh) fh.textContent=t.fcHint;
+  const fp=$i('fcPrev'); if(fp) fp.textContent=t.fcPrev;
+  const fn=$i('fcNextBtn'); if(fn) fn.textContent=t.fcNext;
+  if(A.cur==='s4'&&A.fd.length) renderFC();
+
+  // S5 Form
+  st('i18n_formTitle', t.formTitle);
+  const tab=$i('togAnsBtn');
+  if(tab) tab.textContent=A.ansVis?t.hideAll:t.showAll;
+  const cnt=$i('formCnt');
+  if(cnt&&A.fd.length) cnt.textContent=t.formQCount(A.fd.length);
+  const si=document.querySelector('.search-input');
+  if(si) si.placeholder=t.searchPh;
+  const sc=$i('searchClear'); if(sc) sc.textContent=t.searchClear;
+
+  // S6 Quiz
+  const qb=$i('qzBadge'); if(qb) qb.textContent=t.pts+A.qzScore;
+  if(A.cur==='s6'&&A.qzQs.length) renderQ();
+
+  // S7 TF
+  st('i18n_tfQuestion',  t.tfQuestion);
+  st('i18n_tfIsCorrect', t.tfIsCorrect);
+  const btv=$i('tfBtnV'); if(btv) btv.textContent=t.tfTrue;
+  const btf=$i('tfBtnF'); if(btf) btf.textContent=t.tfFalse;
+  const tb=$i('tfBadge'); if(tb) tb.textContent=t.pts+A.tfScore;
+  if(A.cur==='s7'&&A.tfQs.length) renderTF();
+
+  // S8 Match
+  st('i18n_s8title',    t.s8title);
+  st('i18n_s8hint',     t.s8hint);
+  st('i18n_s8concepts', t.s8concepts);
+  st('i18n_s8defs',     t.s8defs);
+  const s8b=document.querySelectorAll('#s8 .btn');
+  s8b.forEach(b=>{
+    const tx=b.textContent.trim();
+    if(['Verificar grupo','Check group'].includes(tx)) b.textContent=t.s8check;
+    if(['➡️ Siguiente grupo','➡️ Next group'].includes(tx)) b.textContent=t.s8next;
+    if(['🔄 Reiniciar','🔄 Restart'].includes(tx)) b.textContent=t.s8reset;
+  });
+  if(A.cur==='s8'&&A.mPairs.length) buildMatch();
+
+  // S9 History
+  st('i18n_s9title',   t.s9title);
+  const hw=$i('i18n_histWarn'); if(hw) hw.textContent=t.histWarn;
+  const hg=$i('i18n_histGoHome'); if(hg) hg.textContent=t.s9goHome;
+  st('i18n_s9recent',  t.s9recent);
+  const hcl=$i('i18n_s9clear'); if(hcl) hcl.textContent=t.s9clear;
+  if(A.cur==='s9') renderHist();
+
+  // ── Botones de navegación estáticos (inferior de cada pantalla) ──────────
+  const _nb = [
+    ['s1BtnBack', t.btnBack],  ['s1BtnNext', t.btnNext],
+    ['s2BtnBack', t.btnBack],  ['s2BtnNext', t.btnNext],
+    ['s3BtnBack', t.btnBack],
+    ['fcPrevBtn', t.fcPrev],
+    ['s6BtnBack', t.backBtn],  ['s6BtnRestart', t.restartLbl],
+    ['s7BtnBack', t.backBtn],  ['s7BtnRestart', t.restartLbl],
+    ['qzResumeCont', t.continueLbl],  ['qzRestartBtn', t.restartLbl],
+    ['tfResumeCont', t.continueLbl],  ['tfRestartBtn', t.restartLbl],
+  ];
+  _nb.forEach(([id,txt])=>{ const el=$i(id); if(el) el.textContent=txt; });
+
+  // Barrido general: cualquier botón nav restante
+  document.querySelectorAll('.nav button, .nav .btn').forEach(b=>{
+    const tx=b.textContent.trim();
+    if(['← Volver','← Back'].includes(tx)) b.textContent=t.btnBack;
+    if(['Siguiente →','Next →','Elegir modo →','Choose mode →','Ver modos →'].includes(tx)) b.textContent=t.btnNext;
+  });
+}
+
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const A = {
+  formSearch:{term:"",matches:[],cur:0}, formCards:[],
+  wb:null, allData:[], fd:[], sheets:[], selSheets:[],
+  selTitles:[], selTopics:[], count:0, rnd:true,
+  topicConfig:{}, // {topicName: {count, subtopics: {subName: {enabled, available}}}}
+  cur:'s0', hist:[], lang:'es',
+  fcIdx:0, fcFlip:false,
+  qzIdx:0, qzScore:0, qzQs:[], qzAns:false, qzHistory:[],
+  ansVis:false,
+  tfIdx:0, tfScore:0, tfQs:[], tfAns:false, tfHistory:[],
+  mPairs:[], mIdx:0, mSelL:null, mSelR:null
+};
+const HIST_KEY = 'studyapp_hist';
+const QZ_KEY   = 'studyapp_qz';
+const TF_KEY   = 'studyapp_tf';
+const MLBL = {fc:'🃏 Tarjetas',form:'📝 Formulario',quiz:'❓ Quiz',tf:'✅ V/F',match:'🔗 Relación'};
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function show(id){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const bb = document.getElementById('btnBack');
+  if(id==='s0'){bb.classList.remove('vis')}else{bb.classList.add('vis')}
+  A.cur = id;
+}
+function nav(id){ A.hist.push(A.cur); show(id); }
+function goBack(){
+  // Cerrar modales de reanudación si están abiertos al navegar atrás
+  ['qzResume','tfResume'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display='none';
+  });
+  if(A.hist.length) show(A.hist.pop());
+}
+function goHome(){ A.hist=[]; show('s0'); }
+
+// ─── THEME ────────────────────────────────────────────────────────────────────
+function toggleTheme(){
+  const d=document.documentElement;
+  d.dataset.theme = d.dataset.theme==='dark'?'':'dark';
+  document.getElementById('btnTheme').textContent = d.dataset.theme==='dark'?'☀️':'🌙';
+}
+
+// ─── FILE UPLOAD ──────────────────────────────────────────────────────────────
+const dz = document.getElementById('dropZone');
+const fi = document.getElementById('fileIn');
+dz.onclick = ()=>fi.click();
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])});
+fi.onchange = e=>{ if(e.target.files[0]) readFile(e.target.files[0]); };
+
+function readFile(file){
+  const r=new FileReader();
+  r.onload = e=>{
+    try{
+      A.wb = XLSX.read(e.target.result,{type:'binary'});
+      A.sheets = A.wb.SheetNames;
+      buildSheets(); nav('s1');
+    }catch(err){ alert(T[A.lang].errRead+err.message); }
+  };
+  r.readAsBinaryString(file);
+}
+
+// ─── SHEETS ───────────────────────────────────────────────────────────────────
+function buildSheets(){
+  const el=document.getElementById('s1list'); el.innerHTML='';
+  A.sheets.forEach(n=>{
+    const d=document.createElement('div'); d.className='cbi';
+    d.innerHTML='<input type="checkbox" id="sh_'+n+'"><label for="sh_'+n+'">📄 '+esc(n)+'</label>';
+    d.querySelector('input').onchange = syncSheets;
+    el.appendChild(d);
+  });
+}
+function syncSheets(){ A.selSheets=[...document.querySelectorAll('#s1list input:checked')].map(c=>c.id.slice(3)); }
+function togAll(listId){
+  const cbs=document.querySelectorAll('#'+listId+' input[type=checkbox]');
+  const all=[...cbs].every(c=>c.checked); cbs.forEach(c=>c.checked=!all);
+  if(listId==='s1list') syncSheets(); else syncFilters();
+}
+
+function toFilter(){
+  if(!A.selSheets.length){alert(T[A.lang].selSheet);return;}
+  A.allData=[];
+  A.selSheets.forEach(sn=>{
+    const sh=A.wb.Sheets[sn];
+    const rows=XLSX.utils.sheet_to_json(sh,{header:1,defval:''});
+    for(let i=1;i<rows.length;i++){
+      const r=rows[i];
+      if(r[2]||r[3]) A.allData.push({title:String(r[0]||'').trim(),topic:String(r[1]||'').trim(),q:String(r[2]||'').trim(),a:String(r[3]||'').trim()});
+    }
+  });
+  if(!A.allData.length){alert(T[A.lang].noValidQ);return;}
+  buildFilters(); nav('s2');
+}
+
+// ─── FILTERS (Topic groups accordion) ─────────────────────────────────────────
+function buildFilters(){
+  // Construir mapa topic → subtopics → count
+  A.topicConfig = {};
+  A.allData.forEach(d=>{
+    const t=d.title||'(Sin topic)';
+    const st=d.topic||'(Sin sub-topic)';
+    if(!A.topicConfig[t]) A.topicConfig[t]={count:0, subtopics:{}};
+    if(!A.topicConfig[t].subtopics[st]) A.topicConfig[t].subtopics[st]={enabled:true, available:0};
+    A.topicConfig[t].subtopics[st].available++;
+  });
+  renderTopicGroups();
+}
+
+function renderTopicGroups(){
+  const el=document.getElementById('tgList');
+  // Preservar estado open/close antes de re-renderizar
+  const openState={};
+  document.querySelectorAll('.tg').forEach(tg=>{
+    openState[tg.id]=tg.classList.contains('open');
+  });
+  el.innerHTML='';
+  const t=T[A.lang];
+  Object.keys(A.topicConfig).forEach((topicName,idx)=>{
+    const tc=A.topicConfig[topicName];
+    const subs=Object.keys(tc.subtopics);
+    const totalAvail=subs.reduce((s,k)=>s+tc.subtopics[k].available,0);
+    const enabledSubs=subs.filter(k=>tc.subtopics[k].enabled);
+    const enabledAvail=enabledSubs.reduce((s,k)=>s+tc.subtopics[k].available,0);
+    const allChecked=enabledSubs.length===subs.length;
+    const someChecked=enabledSubs.length>0;
+    
+    const tgId='tg_'+idx;
+    const div=document.createElement('div');
+    // Mantener estado abierto si estaba abierto, o por defecto abrir si es primera vez
+    const isOpen=openState[tgId]!==undefined?openState[tgId]:true;
+    div.className='tg'+(isOpen?' open':'');
+    div.id=tgId;
+    
+    const safeName=esc(topicName);
+    div.innerHTML=
+      '<div class="tg-hdr" onclick="toggleTopicGroup(\''+tgId+'\',event)">'
+        +'<span class="tg-chev">▶</span>'
+        +'<input type="checkbox" class="tg-cb" '+(allChecked?'checked':someChecked?'checked':'')+' '
+        +'onclick="event.stopPropagation();onTopicCheck(\''+escAttr(topicName)+'\',this.checked)">'
+        +'<span class="tg-name">'+safeName+'</span>'
+        +'<span class="tg-avail">'+enabledAvail+'/'+totalAvail+' '+t.qsLbl+'</span>'
+        +'<div class="tg-cnt-wrap" onclick="event.stopPropagation()">'
+          +'<span class="tg-cnt-lbl">'+t.useLbl+'</span>'
+          +'<input type="number" class="tg-cnt" min="0" max="'+totalAvail+'" value="'+(tc.count||0)+'" '
+          +'placeholder="0" onclick="event.stopPropagation()" '
+          +'oninput="onTopicCountChange(\''+escAttr(topicName)+'\',this.value)">'
+          +'<span class="tg-cnt-lbl">'+t.allLbl+'</span>'
+        +'</div>'
+      +'</div>'
+      +'<div class="tg-body" id="'+tgId+'_body"></div>';
+    el.appendChild(div);
+    
+    // Renderizar sub-topics
+    const body=document.getElementById(tgId+'_body');
+    subs.forEach(subName=>{
+      const sub=tc.subtopics[subName];
+      const subDiv=document.createElement('div');
+      subDiv.className='tg-sub';
+      const safeId='sub_'+idx+'_'+subName.replace(/[^a-zA-Z0-9]/g,'_');
+      subDiv.innerHTML=
+        '<input type="checkbox" id="'+safeId+'" '+(sub.enabled?'checked':'')+' '
+        +'onchange="onSubtopicCheck(\''+escAttr(topicName)+'\',\''+escAttr(subName)+'\',this.checked)">'
+        +'<label for="'+safeId+'">'+esc(subName)+'</label>'
+        +'<span class="tg-sub-cnt">'+sub.available+' '+t.qsLbl+'</span>';
+      body.appendChild(subDiv);
+    });
+  });
+  updateSummary();
+}
+
+function escAttr(s){ return (s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+function toggleTopicGroup(id,e){
+  if(e) e.stopPropagation();
+  document.getElementById(id).classList.toggle('open');
+}
+
+function topicsExpandAll(open){
+  document.querySelectorAll('.tg').forEach(tg=>{
+    if(open) tg.classList.add('open'); else tg.classList.remove('open');
+  });
+}
+
+function topicsSelectAll(){
+  // Si todos están seleccionados, deseleccionar todo. Si no, seleccionar todo.
+  let allEnabled=true;
+  Object.keys(A.topicConfig).forEach(t=>{
+    Object.keys(A.topicConfig[t].subtopics).forEach(s=>{
+      if(!A.topicConfig[t].subtopics[s].enabled) allEnabled=false;
+    });
+  });
+  const newState=!allEnabled;
+  Object.keys(A.topicConfig).forEach(t=>{
+    Object.keys(A.topicConfig[t].subtopics).forEach(s=>{
+      A.topicConfig[t].subtopics[s].enabled=newState;
+    });
+  });
+  renderTopicGroups();
+}
+
+function onTopicCheck(topicName, checked){
+  if(!A.topicConfig[topicName]) return;
+  Object.keys(A.topicConfig[topicName].subtopics).forEach(s=>{
+    A.topicConfig[topicName].subtopics[s].enabled=checked;
+  });
+  renderTopicGroups();
+}
+
+function onSubtopicCheck(topicName, subName, checked){
+  if(!A.topicConfig[topicName]||!A.topicConfig[topicName].subtopics[subName]) return;
+  A.topicConfig[topicName].subtopics[subName].enabled=checked;
+  renderTopicGroups();
+}
+
+function onTopicCountChange(topicName, val){
+  if(!A.topicConfig[topicName]) return;
+  const n=parseInt(val);
+  A.topicConfig[topicName].count=(!isNaN(n)&&n>0)?n:0;
+  updateSummary();
+}
+
+function updateSummary(){
+  let total=0;
+  Object.keys(A.topicConfig).forEach(t=>{
+    const tc=A.topicConfig[t];
+    const enabledSubs=Object.keys(tc.subtopics).filter(s=>tc.subtopics[s].enabled);
+    const avail=enabledSubs.reduce((s,k)=>s+tc.subtopics[k].available,0);
+    const use=(tc.count>0&&tc.count<avail)?tc.count:avail;
+    total+=use;
+  });
+  const el=document.getElementById('summaryNum');
+  if(el) el.textContent=total;
+}
+
+function getFiltered(){
+  const rndTog=document.getElementById('randTog');
+  const useRnd=rndTog?rndTog.checked:true;
+  let result=[];
+  
+  Object.keys(A.topicConfig).forEach(topicName=>{
+    const tc=A.topicConfig[topicName];
+    const enabledSubs=Object.keys(tc.subtopics).filter(s=>tc.subtopics[s].enabled);
+    if(!enabledSubs.length) return;
+    
+    // Obtener todas las preguntas de los sub-topics habilitados
+    let topicQs=A.allData.filter(d=>{
+      const t=d.title||'(Sin topic)';
+      const st=d.topic||'(Sin sub-topic)';
+      return t===topicName && enabledSubs.includes(st);
+    });
+    
+    // Aleatorizar antes de tomar el N para que sea variedad
+    if(useRnd) topicQs=shuffle([...topicQs]);
+    
+    // Tomar solo N si hay count
+    if(tc.count>0 && tc.count<topicQs.length){
+      topicQs=topicQs.slice(0,tc.count);
+    }
+    result=result.concat(topicQs);
+  });
+  
+  // Aleatorizar el resultado final si está activo
+  if(useRnd) result=shuffle([...result]);
+  
+  // Para compatibilidad con código existente que usa selTitles/selTopics
+  A.selTitles=Object.keys(A.topicConfig).filter(t=>{
+    return Object.values(A.topicConfig[t].subtopics).some(s=>s.enabled);
+  });
+  A.selTopics=[];
+  Object.keys(A.topicConfig).forEach(t=>{
+    Object.keys(A.topicConfig[t].subtopics).forEach(s=>{
+      if(A.topicConfig[t].subtopics[s].enabled && !A.selTopics.includes(s)) A.selTopics.push(s);
+    });
+  });
+  // Count global agregado (para historial)
+  A.count=Object.values(A.topicConfig).reduce((s,tc)=>s+(tc.count||0),0);
+  
+  return result;
+}
+
+function toModesNew(){
+  A.fd=getFiltered();
+  if(!A.fd.length){alert(T[A.lang].noFilterQ);return;}
+  // Construir resumen detallado para mostrar en s3
+  const activeTopics=Object.keys(A.topicConfig).filter(t=>
+    Object.values(A.topicConfig[t].subtopics).some(st=>st.enabled));
+  const topicsList=activeTopics.map(t=>{
+    const tc=A.topicConfig[t];
+    const enabledSubs=Object.keys(tc.subtopics).filter(s=>tc.subtopics[s].enabled);
+    const avail=enabledSubs.reduce((s,k)=>s+tc.subtopics[k].available,0);
+    const used=(tc.count>0&&tc.count<avail)?tc.count:avail;
+    return '<strong>'+esc(t)+'</strong>: '+used+' '+T[A.lang].qsLbl;
+  }).join(' • ');
+  const tog=document.getElementById('randTog');
+  const rndLbl=tog&&tog.checked?'🔀 '+(A.lang==='es'?'Aleatorio':'Random'):'➡️ '+(A.lang==='es'?'Secuencial':'Sequential');
+  document.getElementById('modeInfo').innerHTML=
+    '<div style="display:flex;flex-direction:column;gap:6px">'
+    +'<div>📊 <strong>'+A.fd.length+'</strong> '+(A.lang==='es'?'preguntas listas':'questions ready')+' • '+rndLbl+'</div>'
+    +'<div style="font-size:.82rem;color:var(--tx2)">'+topicsList+'</div>'
+    +'</div>';
+  nav('s3');
+}
+
+// Función legacy mantenida (ya no se usa, pero por si acaso)
+function launchFromS2(mode){
+  A.fd=getFiltered();
+  if(!A.fd.length){alert(T[A.lang].noFilterQ);return;}
+  launch(mode);
+}
+
+// Funciones legacy mantenidas por compatibilidad (no usadas en s2 nuevo)
+function syncFilters(){ /* legacy - no-op */ }
+function setPill(n, btn){ A.count=n; }
+function setManual(v){ const n=parseInt(v); if(!isNaN(n)&&n>0) A.count=n; else if(v==='') A.count=0; }
+function toModes(){ A.fd=getFiltered(); if(!A.fd.length){alert(T[A.lang].noFilterQ);return;} document.getElementById('modeInfo').innerHTML='📊 <strong>'+A.fd.length+'</strong> '+(A.lang==='es'?'preguntas listas':'questions ready'); nav('s3'); }
+
+// ─── LAUNCH MODE ──────────────────────────────────────────────────────────────
+function launch(mode){
+  if(!A.fd||!A.fd.length){alert(T[A.lang].noData);return;}
+  if(mode==='fc') initFC();
+  else if(mode==='form') initForm();
+  else if(mode==='quiz') initQuiz();
+  else if(mode==='tf') initTF();
+  else if(mode==='match') initMatch();
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a; }
+function esc(s){ const d=document.createElement('div');d.appendChild(document.createTextNode(s||''));return d.innerHTML; }
+function pctMsg(p){const _t=T[A.lang];return p>=90?_t.pct90:p>=70?_t.pct70:p>=50?_t.pct50:_t.pct0;}
+
+// ─── FLASHCARDS ───────────────────────────────────────────────────────────────
+function initFC(){
+  A.fcIdx=0; A.fcFlip=false;
+  renderFC(); nav('s4');
+  saveSess('fc', A.fd.length, A.fd.length);
+}
+function renderFC(){
+  const c=A.fd[A.fcIdx];
+  document.getElementById('fcProg').textContent=T[A.lang].fcProg(A.fcIdx+1,A.fd.length);
+  document.getElementById('fcQ').textContent=c.q;
+  document.getElementById('fcA').textContent=c.a;
+  document.getElementById('fcMeta').textContent=(c.title||'')+(c.title&&c.topic?' • ':'')+(c.topic||'');
+  document.getElementById('fcIn').classList.remove('flip');
+  A.fcFlip=false;
+  document.getElementById('fcPrev').disabled=A.fcIdx===0;
+  document.getElementById('fcNext').disabled=A.fcIdx===A.fd.length-1;
+}
+function flipFC(){ A.fcFlip=!A.fcFlip; document.getElementById('fcIn').classList.toggle('flip',A.fcFlip); }
+function fcNav(d){ const n=A.fcIdx+d; if(n>=0&&n<A.fd.length){A.fcIdx=n;renderFC();} }
+document.addEventListener('keydown',e=>{
+  if(A.cur==='s4'){
+    if(e.key==='ArrowRight') fcNav(1);
+    if(e.key==='ArrowLeft') fcNav(-1);
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();flipFC();}
+  }
+});
+
+// ─── FORM ─────────────────────────────────────────────────────────────────────
+// ── Almacena el HTML original de cada tarjeta (sin highlights) para restaurar
+A.formCards=[];
+
+function initForm(){
+  A.ansVis=false;
+  A.formSearch={term:'',matches:[],cur:0};
+  A.formCards=[];
+  const el=document.getElementById('formList'); el.innerHTML='';
+  document.getElementById('formCnt').textContent=T[A.lang].formQCount(A.fd.length);
+  document.getElementById('togAnsBtn').textContent=T[A.lang].showAll;
+  // Limpiar barra de búsqueda
+  const inp=document.getElementById('searchInput');
+  if(inp) inp.value='';
+  document.getElementById('searchNav').style.display='none';
+  document.getElementById('searchEmpty').style.display='none';
+  document.getElementById('searchClear').style.display='none';
+
+  A.fd.forEach((it,i)=>{
+    const d=document.createElement('div'); d.className='qi'; d.id='qi'+i;
+    const qHtml=esc(it.q), aHtml=esc(it.a);
+    d.innerHTML='<div class="qq"><span class="qn">'+(i+1)+'</span><span class="qtext">'+qHtml+'</span><span class="qtog">▼</span></div>'
+      +'<div class="qa hid" id="qa'+i+'"><span class="atext">'+aHtml+'</span></div>'
+      +'<div class="qmeta">'+esc(it.title)+(it.title&&it.topic?' • ':'')+esc(it.topic)+'</div>';
+    d.onclick=(e)=>{
+      if(e.target.closest('.search-bar'))return;
+      const ans=document.getElementById('qa'+i);
+      const open=d.classList.toggle('open');
+      ans.classList.toggle('hid',!open);
+    };
+    el.appendChild(d);
+    A.formCards.push({el:d, q:it.q, a:it.a, idx:i});
+  });
+  nav('s5');
+  saveSess('form', A.fd.length, A.fd.length);
+}
+function togAllAns(){
+  A.ansVis=!A.ansVis;
+  // Solo afecta las tarjetas visibles (que no estén ocultas por búsqueda)
+  document.querySelectorAll('.qi:not(.search-hidden)').forEach(d=>{
+    const ans=d.querySelector('.qa');
+    if(ans){ ans.classList.toggle('hid',!A.ansVis); d.classList.toggle('open',A.ansVis); }
+  });
+  document.getElementById('togAnsBtn').textContent=A.ansVis?T[A.lang].hideAll:T[A.lang].showAll;
+}
+
+/* ─── BÚSQUEDA EN FORMULARIO ─────────────────────────────────── */
+function highlight(text, term){
+  if(!term) return esc(text);
+  const re=new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return esc(text).replace(re,'<mark class="sh">$1</mark>');
+}
+
+function searchForm(raw){
+  const term=raw.trim();
+  const clrBtn=document.getElementById('searchClear');
+  if(clrBtn) clrBtn.style.display=term?'block':'none';
+
+  // Restaurar todas las tarjetas sin highlight
+  A.formCards.forEach(c=>{
+    c.el.classList.remove('search-hidden','search-active','search-match');
+    c.el.querySelector('.qtext').innerHTML=esc(c.q);
+    c.el.querySelector('.atext').innerHTML=esc(c.a);
+  });
+
+  const nav=document.getElementById('searchNav');
+  const empty=document.getElementById('searchEmpty');
+
+  if(!term){
+    nav.style.display='none'; empty.style.display='none';
+    A.formSearch={term:'',matches:[],cur:0};
+    return;
+  }
+
+  // Filtrar y resaltar coincidencias
+  A.formSearch.term=term;
+  A.formSearch.matches=[];
+  const re=new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+
+  A.formCards.forEach(c=>{
+    const inQ=re.test(c.q), inA=re.test(c.a);
+    if(inQ||inA){
+      // Resaltar texto coincidente
+      if(inQ) c.el.querySelector('.qtext').innerHTML=highlight(c.q,term);
+      // Abrir respuesta si la coincidencia está ahí y resaltar
+      const ansEl=c.el.querySelector('.qa');
+      if(inA){
+        c.el.querySelector('.atext').innerHTML=highlight(c.a,term);
+        ansEl.classList.remove('hid'); c.el.classList.add('open');
+      }
+      c.el.classList.add('search-match');
+      A.formSearch.matches.push(c.el);
+    } else {
+      c.el.classList.add('search-hidden');
+    }
+  });
+
+  const n=A.formSearch.matches.length;
+  if(n===0){
+    nav.style.display='none'; empty.style.display='flex'; return;
+  }
+  empty.style.display='none';
+  nav.style.display='flex';
+  A.formSearch.cur=0;
+  highlightActive();
+}
+
+function searchStep(dir){
+  const m=A.formSearch.matches;
+  if(!m.length) return;
+  A.formSearch.cur=(A.formSearch.cur+dir+m.length)%m.length;
+  highlightActive();
+}
+
+function highlightActive(){
+  const m=A.formSearch.matches;
+  m.forEach(el=>el.classList.remove('search-active'));
+  const cur=m[A.formSearch.cur];
+  if(!cur) return;
+  cur.classList.add('search-active');
+  // Scroll suave al elemento activo
+  cur.scrollIntoView({behavior:'smooth',block:'center'});
+  // Actualizar contador: "X de N"
+  document.getElementById('searchCount').textContent=(A.formSearch.cur+1)+' de '+m.length;
+}
+
+function clearSearch(){
+  const inp=document.getElementById('searchInput');
+  if(inp){inp.value=''; inp.focus();}
+  searchForm('');
+}
+/* ─────────────────────────────────────────────────────────────── */
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+
+/* Persistencia de estado de quiz */
+function saveQzState(){
+  try{
+    localStorage.setItem(QZ_KEY, JSON.stringify({
+      qs:A.qzQs, history:A.qzHistory, idx:A.qzIdx,
+      score:A.qzScore, fdLen:A.fd.length,
+      fdHash:(A.fd[0]?A.fd[0].q:'')+'|'+A.fd.length,
+      ts:Date.now()
+    }));
+    flashSave('qzSaveLbl');
+  }catch(e){}
+}
+function loadQzState(){ try{return JSON.parse(localStorage.getItem(QZ_KEY));}catch(e){return null;} }
+function clearQzState(){ try{localStorage.removeItem(QZ_KEY);}catch(e){} }
+
+function flashSave(lblId){
+  const el=document.getElementById(lblId);
+  if(!el) return;
+  el.textContent=T[A.lang].autoSaved;
+  el.style.opacity='1';
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>{el.textContent='';},400);},2200);
+}
+
+/* Punto de entrada desde selector de modo */
+function initQuiz(){
+  if(!A.fd||!A.fd.length){alert('No hay preguntas cargadas.');return;}
+  const saved=loadQzState();
+  const fdHash=(A.fd[0]?A.fd[0].q:'')+'|'+A.fd.length;
+  if(saved && saved.qs && saved.qs.length===A.fd.length && saved.fdHash===fdHash){
+    const answered=(saved.history||[]).filter(h=>h!==null).length;
+    const pct=Math.round(answered/saved.qs.length*100);
+    const d=new Date(saved.ts);
+    const when=d.toLocaleDateString('es-MX',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('qzResumeTitle').textContent=T[A.lang].resumeQuizTitle;
+    document.getElementById('qzResumeDesc').textContent=T[A.lang].resumeDesc(answered,saved.qs.length,pct,when);
+    A._savedQz=saved;
+    document.getElementById('qzResume').style.display='flex';
+    document.getElementById('quizView').style.display='none';
+    document.getElementById('quizRes').style.display='none';
+    nav('s6'); return;
+  }
+  clearQzState(); _freshQuiz(); nav('s6');
+}
+
+function doResumeQuiz(){
+  document.getElementById('qzResume').style.display='none';
+  document.getElementById('quizView').style.display='block';
+  _restoreQuiz(A._savedQz);
+}
+function doRestartQuiz(){
+  document.getElementById('qzResume').style.display='none';
+  startFreshQuiz();
+}
+function startFreshQuiz(){
+  clearQzState(); _freshQuiz();
+  document.getElementById('quizRes').style.display='none';
+  document.getElementById('quizView').style.display='block';
+}
+function _freshQuiz(){
+  A.qzIdx=0; A.qzScore=0; A.qzAns=false;
+  A.qzQs=A.fd.map(it=>({...it,opts:genOpts(it,A.fd,2)}));
+  A.qzHistory=new Array(A.qzQs.length).fill(null);
+  document.getElementById('qzBadge').textContent=T[A.lang].pts+'0';
+  renderQ();
+}
+function _restoreQuiz(saved){
+  A.qzQs=saved.qs;
+  A.qzHistory=saved.history||new Array(saved.qs.length).fill(null);
+  A.qzScore=saved.score||0;
+  const firstUnanswered=A.qzHistory.findIndex(h=>h===null);
+  A.qzIdx=firstUnanswered>=0?firstUnanswered:saved.idx;
+  document.getElementById('qzBadge').textContent=T[A.lang].pts+A.qzScore;
+  renderQ();
+}
+
+function genOpts(item,pool,nw){
+  const ca=item.a.trim().toLowerCase();
+  let cands=pool.filter(c=>c.a.trim().toLowerCase()!==ca&&c.q.trim().toLowerCase()!==item.q.trim().toLowerCase());
+  cands=shuffle([...cands]);
+  const ws=[]; const used=new Set([ca]);
+  for(const c of cands){ if(ws.length>=nw)break; const v=c.a.trim().toLowerCase(); if(!used.has(v)){ws.push(c.a);used.add(v);} }
+  return shuffle([...ws,item.a]);
+}
+
+function renderQ(){
+  const q=A.qzQs[A.qzIdx], tot=A.qzQs.length;
+  document.getElementById('qzProg').textContent=T[A.lang].qProg(A.qzIdx+1,tot);
+  document.getElementById('qzFill').style.width=((A.qzIdx)/tot*100)+'%';
+  document.getElementById('qzTxt').textContent=q.q;
+  const ol=document.getElementById('qzOpts'); ol.innerHTML='';
+  const ls=['A','B','C','D'];
+  const rec=A.qzHistory[A.qzIdx];
+  q.opts.forEach((opt,i)=>{
+    const d=document.createElement('div'); d.className='qopt';
+    d.dataset.ans=opt;
+    d.innerHTML='<span class="ql">'+ls[i]+'</span><span>'+esc(opt)+'</span>';
+    if(rec){
+      d.classList.add('dis');
+      if(opt===q.a) d.classList.add('ok2');
+      if(opt===rec.sel && !rec.ok) d.classList.add('err');
+    } else {
+      d.onclick=()=>pickQ(d,opt,q.a);
+    }
+    ol.appendChild(d);
+  });
+  A.qzAns=!!rec;
+  const isLast=A.qzIdx>=tot-1;
+  const nxt=document.getElementById('qzNext');
+  nxt.style.display=rec?'inline-flex':'none';
+  nxt.textContent=isLast?T[A.lang].seeRes:T[A.lang].nextQ;
+  const prv=document.getElementById('qzPrev');
+  prv.style.display=A.qzIdx>0?'inline-flex':'none';
+}
+
+function pickQ(el,sel,correct){
+  if(A.qzAns)return; A.qzAns=true;
+  const ok=sel===correct;
+  document.querySelectorAll('.qopt').forEach(o=>{
+    o.classList.add('dis');
+    if(o.dataset.ans===correct) o.classList.add('ok2');
+  });
+  if(ok){A.qzScore++;document.getElementById('qzBadge').textContent=T[A.lang].pts+A.qzScore;}
+  else el.classList.add('err');
+  A.qzHistory[A.qzIdx]={sel,correct,ok};
+  const isLast=A.qzIdx>=A.qzQs.length-1;
+  const nxt=document.getElementById('qzNext');
+  nxt.style.display='inline-flex';
+  nxt.textContent=isLast?T[A.lang].seeRes:T[A.lang].nextQ;
+  saveQzState();
+}
+
+function nextQ(){
+  if(!A.qzHistory[A.qzIdx]&&!A.qzAns) return;
+  const tot=A.qzQs.length;
+  if(A.qzIdx>=tot-1){
+    const pct=Math.round(A.qzScore/tot*100);
+    document.getElementById('qzFinal').textContent=A.qzScore+' / '+tot;
+    document.getElementById('qzLbl').textContent=pct+'% • '+pctMsg(pct);
+    document.getElementById('quizView').style.display='none';
+    document.getElementById('quizRes').style.display='block';
+    clearQzState(); saveSess('quiz',A.qzScore,tot);
+  } else {
+    A.qzIdx++; renderQ(); saveQzState();
+  }
+}
+
+function prevQ(){
+  if(A.qzIdx>0){A.qzIdx--; renderQ();}
+}
+
+// ─── TF ───────────────────────────────────────────────────────────────────────
+
+/* Persistencia de estado de V/F */
+function saveTfState(){
+  try{
+    localStorage.setItem(TF_KEY, JSON.stringify({
+      qs:A.tfQs, history:A.tfHistory, idx:A.tfIdx,
+      score:A.tfScore, fdLen:A.fd.length,
+      fdHash:(A.fd[0]?A.fd[0].q:'')+'|'+A.fd.length,
+      ts:Date.now()
+    }));
+    flashSave('tfSaveLbl');
+  }catch(e){}
+}
+function loadTfState(){ try{return JSON.parse(localStorage.getItem(TF_KEY));}catch(e){return null;} }
+function clearTfState(){ try{localStorage.removeItem(TF_KEY);}catch(e){} }
+
+/* Punto de entrada desde selector de modo */
+function initTF(){
+  if(!A.fd||!A.fd.length){alert('No hay preguntas cargadas.');return;}
+  const saved=loadTfState();
+  const fdHash=(A.fd[0]?A.fd[0].q:'')+'|'+A.fd.length;
+  if(saved && saved.qs && saved.qs.length===A.fd.length && saved.fdHash===fdHash){
+    const answered=(saved.history||[]).filter(h=>h!==null).length;
+    const pct=Math.round(answered/saved.qs.length*100);
+    const d=new Date(saved.ts);
+    const when=d.toLocaleDateString('es-MX',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('tfResumeTitle').textContent=T[A.lang].resumeTFTitle;
+    document.getElementById('tfResumeDesc').textContent=T[A.lang].resumeDesc(answered,saved.qs.length,pct,when);
+    A._savedTf=saved;
+    document.getElementById('tfResume').style.display='flex';
+    document.getElementById('tfWrap').style.display='none';
+    document.getElementById('tfRes').style.display='none';
+    nav('s7'); return;
+  }
+  clearTfState(); _freshTF(); nav('s7');
+}
+
+function doResumeTF(){
+  document.getElementById('tfResume').style.display='none';
+  document.getElementById('tfWrap').style.display='flex';
+  _restoreTF(A._savedTf);
+}
+function doRestartTF(){
+  document.getElementById('tfResume').style.display='none';
+  startFreshTF();
+}
+function startFreshTF(){
+  clearTfState(); _freshTF();
+  document.getElementById('tfRes').style.display='none';
+  document.getElementById('tfWrap').style.display='flex';
+}
+function _freshTF(){
+  A.tfIdx=0; A.tfScore=0; A.tfAns=false;
+  A.tfQs=A.fd.map(it=>{
+    let isTrue=Math.random()>.5, shown=it.a;
+    if(!isTrue){
+      const oth=A.fd.filter(c=>c.a!==it.a&&c.q!==it.q);
+      if(oth.length) shown=oth[Math.floor(Math.random()*oth.length)].a; else isTrue=true;
+    }
+    return {...it, shown, isTrue};
+  });
+  A.tfHistory=new Array(A.tfQs.length).fill(null);
+  document.getElementById('tfBadge').textContent=T[A.lang].pts+'0';
+  renderTF();
+}
+function _restoreTF(saved){
+  A.tfQs=saved.qs;
+  A.tfHistory=saved.history||new Array(saved.qs.length).fill(null);
+  A.tfScore=saved.score||0;
+  const firstUnanswered=A.tfHistory.findIndex(h=>h===null);
+  A.tfIdx=firstUnanswered>=0?firstUnanswered:saved.idx;
+  document.getElementById('tfBadge').textContent=T[A.lang].pts+A.tfScore;
+  renderTF();
+}
+
+function renderTF(){
+  const q=A.tfQs[A.tfIdx], tot=A.tfQs.length;
+  document.getElementById('tfProg').textContent=T[A.lang].qProg(A.tfIdx+1,tot);
+  document.getElementById('tfFill').style.width=(A.tfIdx/tot*100)+'%';
+  document.getElementById('tfQ').textContent=q.q;
+  document.getElementById('tfA').textContent=q.shown;
+  document.getElementById('tfMeta').textContent=(q.title||'')+(q.title&&q.topic?' • ':'')+(q.topic||'');
+  const card=document.getElementById('tfCard');
+  const fb=document.getElementById('tfFb');
+  card.classList.remove('ok2','err');
+  const rec=A.tfHistory[A.tfIdx];
+  if(rec){
+    card.classList.add(rec.ok?'ok2':'err');
+    fb.textContent=rec.ok?T[A.lang].tfCorrect:T[A.lang].tfWrong+q.a;
+    fb.className='tffb '+(rec.ok?'ok2':'err');
+    fb.style.display='block';
+    document.getElementById('tfBtnV').disabled=true;
+    document.getElementById('tfBtnF').disabled=true;
+    const nxt=document.getElementById('tfNextBtn');
+    nxt.style.display='inline-flex';
+    nxt.textContent=A.tfIdx>=tot-1?T[A.lang].seeRes:T[A.lang].nextQ;
+    A.tfAns=true;
+  } else {
+    fb.style.display='none';
+    document.getElementById('tfBtnV').disabled=false;
+    document.getElementById('tfBtnF').disabled=false;
+    document.getElementById('tfNextBtn').style.display='none';
+    A.tfAns=false;
+  }
+  const prv=document.getElementById('tfPrevBtn');
+  if(prv) prv.style.display=A.tfIdx>0?'inline-flex':'none';
+}
+
+function pickTF(userTrue){
+  if(A.tfAns)return; A.tfAns=true;
+  const q=A.tfQs[A.tfIdx], ok=userTrue===q.isTrue;
+  const card=document.getElementById('tfCard'), fb=document.getElementById('tfFb');
+  if(ok){A.tfScore++;document.getElementById('tfBadge').textContent=T[A.lang].pts+A.tfScore;card.classList.add('ok2');fb.textContent=T[A.lang].tfCorrect;fb.className='tffb ok2';}
+  else{card.classList.add('err');fb.textContent=T[A.lang].tfWrong+q.a;fb.className='tffb err';}
+  fb.style.display='block';
+  document.getElementById('tfBtnV').disabled=true;
+  document.getElementById('tfBtnF').disabled=true;
+  const isLast=A.tfIdx>=A.tfQs.length-1;
+  const nxt=document.getElementById('tfNextBtn');
+  nxt.style.display='inline-flex';
+  nxt.textContent=isLast?T[A.lang].seeRes:T[A.lang].nextQ;
+  A.tfHistory[A.tfIdx]={userTrue, ok, correctAnswer:q.a};
+  saveTfState();
+}
+
+function nextTF(){
+  if(!A.tfHistory[A.tfIdx]&&!A.tfAns) return;
+  const tot=A.tfQs.length;
+  if(A.tfIdx>=tot-1){
+    const pct=Math.round(A.tfScore/tot*100);
+    document.getElementById('tfFinal').textContent=A.tfScore+' / '+tot;
+    document.getElementById('tfLbl').textContent=pct+'% • '+pctMsg(pct);
+    document.getElementById('tfWrap').style.display='none';
+    document.getElementById('tfRes').style.display='block';
+    clearTfState(); saveSess('tf',A.tfScore,tot);
+  } else {
+    A.tfIdx++; renderTF(); saveTfState();
+  }
+}
+
+function prevTF(){
+  if(A.tfIdx>0){A.tfIdx--; renderTF();}
+}
+
+// ─── MATCH ────────────────────────────────────────────────────────────────────
+function initMatch(){
+  A.mPairs=A.fd.map((it,i)=>({id:i,L:it.q,R:it.a,correct:false}));
+  A.mIdx=0; buildMatch(); nav('s8');
+}
+function buildMatch(){
+  const L=document.getElementById('mLeft'), R=document.getElementById('mRight');
+  L.innerHTML=''; R.innerHTML=''; A.mSelL=null; A.mSelR=null;
+  const chunk=A.mPairs.slice(A.mIdx,A.mIdx+9);
+  const g=Math.floor(A.mIdx/9)+1, tg=Math.max(1,Math.ceil(A.mPairs.length/9));
+  document.getElementById('matchBadge').textContent=T[A.lang].matchBadge(chunk.length,g,tg);
+  const rs=shuffle([...chunk]);
+  chunk.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='mi2'; d.dataset.id=p.id;
+    d.innerHTML='<span class="mtag">'+(i+1)+'</span>'+esc(p.L);
+    d.onclick=()=>selL(p.id,d); L.appendChild(d);
+  });
+  rs.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='mi2'; d.dataset.id=p.id;
+    d.innerHTML='<span class="mtag">'+String.fromCharCode(65+i)+'</span>'+esc(p.R);
+    d.onclick=()=>selR(p.id,d); R.appendChild(d);
+  });
+  updMatch(false);
+}
+function selL(id,el){
+  document.querySelectorAll('#mLeft .mi2').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel'); A.mSelL=id; if(A.mSelR!=null) linkPair();
+}
+function selR(id,el){
+  document.querySelectorAll('#mRight .mi2').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel'); A.mSelR=id; if(A.mSelL!=null) linkPair();
+}
+function linkPair(){
+  const ok=A.mSelL===A.mSelR;
+  const l=document.querySelector('#mLeft .mi2[data-id="'+A.mSelL+'"]');
+  const r=document.querySelector('#mRight .mi2[data-id="'+A.mSelR+'"]');
+  if(ok){
+    l&&l.classList.add('ok2'); r&&r.classList.add('ok2');
+    const p=A.mPairs.find(p=>p.id===A.mSelL); if(p) p.correct=true;
+  } else {
+    l&&l.classList.add('err'); r&&r.classList.add('err');
+    setTimeout(()=>{l&&l.classList.remove('err','sel');r&&r.classList.remove('err','sel');},700);
+  }
+  A.mSelL=null; A.mSelR=null;
+  document.querySelectorAll('#mLeft .mi2').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll('#mRight .mi2').forEach(x=>x.classList.remove('sel'));
+  updMatch(false);
+}
+function shuffleRight(){
+  const R=document.getElementById('mRight'), items=[...R.children];
+  shuffle(items); R.innerHTML=''; items.forEach(it=>R.appendChild(it));
+}
+function checkMatch(){
+  const chunk=A.mPairs.slice(A.mIdx,A.mIdx+9);
+  chunk.forEach(p=>{
+    const l=document.querySelector('#mLeft .mi2[data-id="'+p.id+'"]');
+    const r=document.querySelector('#mRight .mi2[data-id="'+p.id+'"]');
+    if(p.correct){l&&l.classList.add('ok2');r&&r.classList.add('ok2');}
+  });
+  updMatch(true);
+}
+function nextGroup(){
+  const nxt=A.mIdx+9;
+  if(nxt>=A.mPairs.length){alert(T[A.lang].allDone);return;}
+  A.mIdx=nxt; buildMatch();
+}
+function resetMatch(){ A.mPairs.forEach(p=>p.correct=false); A.mIdx=0; buildMatch(); }
+function updMatch(full){
+  const chunk=A.mPairs.slice(A.mIdx,A.mIdx+9);
+  const solved=chunk.filter(p=>p.correct).length, tot=chunk.length||1;
+  let txt=T[A.lang].matchPairs+solved+'/'+tot+' ('+Math.round(solved/tot*100)+'%)';
+  if(full){
+    if(solved===tot){txt+=T[A.lang].matchDone;saveSess('match',solved,tot);}
+    else txt+=T[A.lang].matchReview;
+  }
+  document.getElementById('mSt').textContent=txt;
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────────────────────
+function loadHist(){ try{return JSON.parse(localStorage.getItem(HIST_KEY)||'[]');}catch(e){return [];} }
+function saveHist(h){ localStorage.setItem(HIST_KEY,JSON.stringify(h)); }
+
+function saveSess(mode,score,total){
+  const h=loadHist();
+  const pct=total>0?Math.round(score/total*100):100;
+  const tog=document.getElementById('randTog');
+  h.unshift({
+    id:Date.now(), date:new Date().toISOString(), mode, score, total, pct,
+    titlesArr:A.selTitles.length?[...A.selTitles]:[],
+    topicsArr:A.selTopics.length?[...A.selTopics]:[],
+    titlesLbl:A.selTitles.join(', ')||'Todos',
+    topicsLbl:A.selTopics.join(', ')||'Todos',
+    count:A.count||0, rnd:tog?tog.checked:true, total_q:A.fd.length
+  });
+  if(h.length>200) h.length=200;
+  saveHist(h);
+}
+
+function openHistory(){ renderHist(); nav('s9'); }
+function clearHist(){
+  if(!confirm(T[A.lang].confirmClear))return;
+  localStorage.removeItem(HIST_KEY); renderHist();
+}
+
+function exportHistory(format='csv'){
+  const h=loadHist();
+  if(!h.length){alert(T[A.lang].histEmpty);return;}
+  
+  const data=h.map(s=>{
+    const d=new Date(s.date);
+    const fecha=d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+    const hora=d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+    return {
+      'Fecha':fecha,
+      'Hora':hora,
+      'Modo':_mlLabel(s.mode),
+      'Score':s.score,
+      'Total':s.total,
+      'Porcentaje':s.pct+'%',
+      'Títulos':s.titlesLbl||T[A.lang].all,
+      'Tópicos':s.topicsLbl||T[A.lang].all,
+      'Cantidad':s.count||T[A.lang].all,
+      'Aleatorio':s.rnd?'Sí':'No'
+    };
+  });
+  
+  if(format==='csv'){
+    const headers=Object.keys(data[0]);
+    let csv=headers.join(',')+'\n';
+    data.forEach(row=>{
+      csv+=headers.map(h=>{
+        const v=(row[h]||'').toString();
+        return v.includes(',')?'"'+v+'"':v;
+      }).join(',')+'\n';
+    });
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download='StudyApp_Historial_'+new Date().toISOString().split('T')[0]+'.csv';
+    link.click();
+  } else {
+    const ws=XLSX.utils.json_to_sheet(data);
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Historial');
+    XLSX.writeFile(wb,'StudyApp_Historial_'+new Date().toISOString().split('T')[0]+'.xlsx');
+  }
+}
+
+function renderHist(){
+  const h=loadHist();
+  const hasData=A.allData&&A.allData.length>0;
+  const wb=document.getElementById('histWarn');
+  if(hasData) wb.classList.remove('vis'); else wb.classList.add('vis');
+  const n=h.length;
+  const avg=n?Math.round(h.reduce((s,x)=>s+x.pct,0)/n):0;
+  const best=n?Math.max(...h.map(x=>x.pct)):0;
+  const modes=[...new Set(h.map(x=>x.mode))].length;
+  document.getElementById('histSum').innerHTML=
+    hstat(n,T[A.lang].hSessions)+hstat(avg+'%',T[A.lang].hAvg)+hstat(best+'%',T[A.lang].hBest)+hstat(modes+'/5',T[A.lang].hModes);
+  if(!n){
+    document.getElementById('histList').innerHTML='<div class="hempty">'+T[A.lang].histEmpty+'</div>';
+    return;
+  }
+  document.getElementById('histList').innerHTML=h.map((s,i)=>{
+    const d=new Date(s.date);
+    const _loc=A.lang==='en'?'en-US':'es-MX'; const fecha=d.toLocaleDateString(_loc,{day:'2-digit',month:'short',year:'numeric'});
+    const hora=d.toLocaleTimeString(_loc,{hour:'2-digit',minute:'2-digit'});
+    const bc=s.pct>=80?'#10b981':s.pct>=50?'#f59e0b':'#ef4444';
+    const slbl=(s.mode==='fc'||s.mode==='form')?s.total_q+' tarjetas':s.score+'/'+s.total+' correctas';
+    return '<div class="hit">'
+      +'<div class="hico">'+_mlLabel(s.mode).split(' ')[0]+'</div>'
+      +'<div class="hinf">'
+        +'<div class="hmode">'+_mlLabel(s.mode)+'</div>'
+        +'<div class="hmeta">'+fecha+' '+hora+'</div>'
+        +'<div class="hdet">📌 '+esc(s.titlesLbl||T[A.lang].all)+'<br>🏷️ '+esc(s.topicsLbl||T[A.lang].all)+'<br>🔢 '+(s.count>0?s.count:T[A.lang].all)+T[A.lang].qs+(s.rnd?T[A.lang].rnd:T[A.lang].seq)+'</div>'
+      +'</div>'
+      +'<div class="hsc">'
+        +'<div class="hpct">'+s.pct+'%</div>'
+        +'<div class="hpts">'+slbl+'</div>'
+        +'<div class="hbar"><div class="hbfill" style="width:'+s.pct+'%;background:'+bc+'"></div></div>'
+        +'<button class="hrep" onclick="replaySess('+i+')">'+T[A.lang].replay+'</button>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+}
+function hstat(v,l){ return '<div class="hstat"><div class="hv">'+v+'</div><div class="hl">'+l+'</div></div>'; }
+
+function replaySess(i){
+  try{
+    const h=loadHist(); const s=h[i];
+    if(!s){alert(T[A.lang].sessNotFound);return;}
+    if(!A.allData||!A.allData.length){
+      alert(T[A.lang].loadExcel);return;
+    }
+    // Reconstruir topicConfig basado en la sesión guardada
+    buildFilters(); // reconstruye desde A.allData
+    // Aplicar la selección guardada
+    const savedTitles=s.titlesArr&&s.titlesArr.length?s.titlesArr:Object.keys(A.topicConfig);
+    const savedTopics=s.topicsArr&&s.topicsArr.length?s.topicsArr:null;
+    Object.keys(A.topicConfig).forEach(t=>{
+      const topicEnabled=savedTitles.includes(t);
+      Object.keys(A.topicConfig[t].subtopics).forEach(st=>{
+        if(!topicEnabled){
+          A.topicConfig[t].subtopics[st].enabled=false;
+        } else if(savedTopics){
+          A.topicConfig[t].subtopics[st].enabled=savedTopics.includes(st);
+        }
+      });
+    });
+    // Distribuir count global entre topics activos
+    if(s.count>0){
+      const activeTopics=Object.keys(A.topicConfig).filter(t=>
+        Object.values(A.topicConfig[t].subtopics).some(st=>st.enabled));
+      if(activeTopics.length){
+        const perTopic=Math.ceil(s.count/activeTopics.length);
+        activeTopics.forEach(t=>{ A.topicConfig[t].count=perTopic; });
+      }
+    }
+    const tog=document.getElementById('randTog');
+    if(tog) tog.checked=(s.rnd!==undefined)?s.rnd:true;
+    renderTopicGroups();
+    A.fd=getFiltered();
+    if(!A.fd.length){alert(T[A.lang].sessNoQ);return;}
+    // Al repetir desde historial siempre arrancar fresco (ignorar estado guardado)
+    if(s.mode==='quiz'){ clearQzState(); _freshQuiz(); nav('s6'); }
+    else if(s.mode==='tf'){ clearTfState(); _freshTF(); nav('s7'); }
+    else launch(s.mode);
+  }catch(err){alert(T[A.lang].replayErr+err.message);}
+}
+
+// ─── OFFLINE DETECTION ────────────────────────────────────────────────────────────
+function updateOfflineStatus(){
+  const badge=document.getElementById('offlineBadge');
+  if(!navigator.onLine){
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+}
+window.addEventListener('online', updateOfflineStatus);
+window.addEventListener('offline', updateOfflineStatus);
+updateOfflineStatus();
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+show('s0');
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+      .then(r=>console.log('SW:',r.scope))
+      .catch(e=>console.error('SW error:',e));
+  });
+}
+</script>
+</body>
+</html>
